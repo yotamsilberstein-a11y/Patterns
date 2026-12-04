@@ -5,17 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Scale &amp; Pattern Explorer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Unbounded:wght@600;700&family=Noto+Music&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a modern music app — confident, calm, made for daily practice.
+/* REDESIGN (Dec 2026): "the fingerboard at night" — rosewood & nickel ground, abalone notes, brass actions; light mode = cool manuscript paper.
+   Type: Frank Ruhl Libre (engraved-score display) + IBM Plex Sans Hebrew (precise UI). Signature: the pattern's own contour, drawn in brass under the title.
+   (older notes follow) VOICE: a modern music app — confident, calm, made for daily practice.
    IDEA: a recording-studio console — one big stage (roll / notation+tab / neck) with a transport strip, settings as tidy channel cards.
    PICTURE: the live stage with playhead, large, crowned by the key + pattern title and a round play button.
    COLOUR and TYPE: ultramarine for notes and selection, coral for tonic, playhead and the main action; white or deep ink ground; Unbounded wordmark, Rubik for everything else, Noto Music for symbols.
    LAYOUT: app bar, stage left with settings column beside it on wide screens; on phones stage first, settings below, transport pinned to the bottom. */
-:root{color-scheme:light;--bg:#f6f7fb;--card:#ffffff;--ink:#0d0f1c;--mut:#5b6178;--blue:#3341e6;--blueink:#2531c4;--hotbtn:#d8401f;--hottext:#c73a1b;--chip:#eef0f8;--chip2:#e3e6f3;--line:#e3e6f0;--pane:#f8f9ff;--row:#eceefe;--wood:#f4ede1;--fret:#bdb5a5;--hot:#ff5a3c;--shadow:0 1px 2px rgba(13,15,28,.05),0 10px 30px -14px rgba(13,15,28,.22);--r:20px}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#090b14;--card:#121528;--ink:#eef0ff;--mut:#9aa1c4;--blue:#7d88ff;--blueink:#a9b0ff;--hotbtn:#ff5a3c;--hottext:#ff8466;--chip:#1b1f38;--chip2:#252a4a;--line:#232845;--pane:#0e1124;--row:#171b38;--wood:#1b1a2b;--fret:#4b4868}}
-:root[data-theme=light]{color-scheme:light;--bg:#f6f7fb;--card:#ffffff;--ink:#0d0f1c;--mut:#5b6178;--blue:#3341e6;--blueink:#2531c4;--hotbtn:#d8401f;--hottext:#c73a1b;--chip:#eef0f8;--chip2:#e3e6f3;--line:#e3e6f0;--pane:#f8f9ff;--row:#eceefe;--wood:#f4ede1;--fret:#bdb5a5}
-:root[data-theme=dark]{color-scheme:dark;--bg:#090b14;--card:#121528;--ink:#eef0ff;--mut:#9aa1c4;--blue:#7d88ff;--blueink:#a9b0ff;--hotbtn:#ff5a3c;--hottext:#ff8466;--chip:#1b1f38;--chip2:#252a4a;--line:#232845;--pane:#0e1124;--row:#171b38;--wood:#1b1a2b;--fret:#4b4868}
+:root{color-scheme:light;--bg:#eef1f0;--card:#fafbfa;--ink:#1b1f2a;--mut:#5e6470;--blue:#127a6c;--blueink:#0d5f54;--hotbtn:#d99a2b;--hottext:#9a6208;--chip:#e3e8e6;--chip2:#d6ddda;--line:#d5dcd9;--pane:#f6f8f7;--row:#e2ebe8;--wood:#e8dfcf;--fret:#a69c8a;--hot:#d99a2b;--glint:rgba(255,255,255,.9);--onacc:#ffffff;--onhot:#241a10;--shadow:none;--r:22px}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1e1512;--card:#2a1e1a;--ink:#ede6da;--mut:#a9a39b;--blue:#5fc9b8;--blueink:#8fdccf;--hotbtn:#e3a83f;--hottext:#f0bd62;--chip:#352722;--chip2:#41302a;--line:#3d2d27;--pane:#241a16;--row:#2f2420;--wood:#3a2a22;--fret:#8e8a84;--hot:#e3a83f;--glint:rgba(255,236,210,.06);--onacc:#0f2a26;--onhot:#241a10}}
+:root[data-theme=light]{color-scheme:light;--bg:#eef1f0;--card:#fafbfa;--ink:#1b1f2a;--mut:#5e6470;--blue:#127a6c;--blueink:#0d5f54;--hotbtn:#d99a2b;--hottext:#9a6208;--chip:#e3e8e6;--chip2:#d6ddda;--line:#d5dcd9;--pane:#f6f8f7;--row:#e2ebe8;--wood:#e8dfcf;--fret:#a69c8a;--hot:#d99a2b;--glint:rgba(255,255,255,.9);--onacc:#ffffff;--onhot:#241a10;--shadow:none;--r:22px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1e1512;--card:#2a1e1a;--ink:#ede6da;--mut:#a9a39b;--blue:#5fc9b8;--blueink:#8fdccf;--hotbtn:#e3a83f;--hottext:#f0bd62;--chip:#352722;--chip2:#41302a;--line:#3d2d27;--pane:#241a16;--row:#2f2420;--wood:#3a2a22;--fret:#8e8a84;--hot:#e3a83f;--glint:rgba(255,236,210,.06);--onacc:#0f2a26;--onhot:#241a10}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,select,input{font:inherit;color:inherit}
@@ -26,7 +28,7 @@ button,select,input{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto}
 .brand svg{flex:none}
 .wm{font-family:Unbounded,Rubik,sans-serif;font-weight:700;font-size:clamp(15px,2vw,19px);letter-spacing:-.01em;line-height:1.1;direction:ltr}
-.wm small{display:block;font-family:Rubik,sans-serif;font-weight:400;font-size:12px;color:var(--mut);letter-spacing:0}
+.wm small{display:block;font-family:'IBM Plex Sans Hebrew',sans-serif;font-weight:400;font-size:12px;color:var(--mut);letter-spacing:0}
 .seg{display:inline-flex;gap:2px;padding:4px;background:var(--chip);border-radius:999px}
 .seg button{border:0;background:transparent;min-height:38px;padding:0 16px;border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(13,15,28,.12)}
@@ -55,7 +57,7 @@ button,a,label,.qp,.chip,.pcard{touch-action:manipulation}
 #earBox .earnav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#earBox .earsc{color:var(--mut);font-size:13px}
 body.ear-hide #sub,body.ear-hide #qPatV,body.ear-hide #names,body.ear-hide #sumPat,body.ear-hide #pats{filter:blur(7px);pointer-events:none;user-select:none}
 #printSheet{display:none}
-@media print{body>*:not(#printSheet){display:none!important}#printSheet{display:block!important;color:#000;--ink:#000;--mut:#555;--pane:#fff;--hottext:#b3261e;--line:#ccc}#printSheet .key{break-inside:avoid;margin:0 0 14px}#printSheet h1{font:700 20px Rubik,sans-serif;margin:0 0 2px}#printSheet h2{font:700 15px Rubik,sans-serif;margin:10px 0 2px}#printSheet .meta{font:13px Rubik,sans-serif;color:#555;margin-bottom:8px}@page{margin:12mm}}
+@media print{body>*:not(#printSheet){display:none!important}#printSheet{display:block!important;color:#000;--ink:#000;--mut:#555;--pane:#fff;--hottext:#b3261e;--line:#ccc}#printSheet .key{break-inside:avoid;margin:0 0 14px}#printSheet h1{font:700 22px 'Frank Ruhl Libre',serif;margin:0 0 2px}#printSheet h2{font:700 16px 'Frank Ruhl Libre',serif;margin:10px 0 2px}#printSheet .meta{font:13px 'IBM Plex Sans Hebrew',sans-serif;color:#555;margin-bottom:8px}@page{margin:12mm}}
 #cnow{position:absolute;top:10px;right:14px;z-index:3;padding:4px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:22px;font-weight:800;direction:ltr;pointer-events:none}
 .fig{position:relative;min-height:340px;height:50vh;max-height:580px;background:var(--pane);border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -158,7 +160,7 @@ body.ear-hide #sub,body.ear-hide #qPatV,body.ear-hide #names,body.ear-hide #sumP
 #linkbox{flex-basis:100%;direction:ltr}
 .notes{direction:ltr;text-align:left;font-size:15px;line-height:1.9;color:var(--mut);word-spacing:2px;padding:0 6px}
 .notes i{font-style:normal;color:var(--hottext);font-weight:700}
-.notes,.tone,.cs{font-family:Rubik,"Noto Music",sans-serif}
+.notes,.tone,.cs{font-family:'IBM Plex Sans Hebrew',"Noto Music",sans-serif}
 /* settings */
 aside{display:flex;flex-direction:column;gap:12px}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0 18px;box-shadow:var(--shadow)}
@@ -211,21 +213,94 @@ footer{padding:0 max(4vw,16px) 36px;color:var(--mut);font-size:13px;max-width:14
 @media(min-width:981px) and (max-width:1200px){#transport .tinfo span,#transport .pulse{display:none}#transport{gap:8px}}
 @media(max-width:430px){#transport #dlall,#transport #share{display:none}.mact{display:flex}#transport .tinfo b,#transport .tinfo span,#transport .pulse{display:none}#transport .tinfo{flex:1}#transport{gap:6px}}
 @media(max-width:380px){#transport{gap:4px;padding-inline:8px}.playbtn{width:48px;height:48px}.skip{width:38px;height:38px}#transport #share,#transport #dlall,#transport #shuffle,#transport #fav,#transport #opensheet{width:40px;min-height:40px}#transport .btn.hot{padding:0 10px}}
+
+/* ===== design layer: fingerboard at night ===== */
+body{font:16px/1.55 'IBM Plex Sans Hebrew','IBM Plex Sans',system-ui,sans-serif;font-feature-settings:"tnum" 1}
+.wm{font-family:'Frank Ruhl Libre',serif;font-weight:900;letter-spacing:0;font-size:clamp(17px,2.1vw,21px)}
+.wm small{font-family:'IBM Plex Sans Hebrew',sans-serif}
+.appbar{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 86%,transparent)}
+.seg{background:var(--pane);border:1px solid var(--line);padding:3px}
+.seg button{font-weight:500}
+.seg button[aria-pressed=true]{background:var(--chip2);box-shadow:none;color:var(--ink);font-weight:600}
+.lang,.favtop{background:transparent;border-color:var(--line)}
+.stagecard{border-radius:var(--r);box-shadow:inset 0 1px 0 var(--glint);background:var(--card)}
+.sec{box-shadow:inset 0 1px 0 var(--glint);border-radius:18px}
+.now{position:relative;isolation:isolate;padding-bottom:6px}
+.now h2{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:clamp(32px,4.4vw,54px);letter-spacing:-.01em;line-height:1}
+.now p{font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:clamp(19px,2vw,23px);color:var(--hottext);margin-top:8px}
+#hero{display:block;width:min(100%,560px);height:46px;margin-top:10px;overflow:visible}
+#hero polyline{fill:none;stroke:var(--hot);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:var(--len,600);stroke-dashoffset:0}
+#hero circle{fill:var(--blue)}
+#hero.draw polyline{animation:heroDraw .9s cubic-bezier(.3,.6,.2,1) both}
+@keyframes heroDraw{from{stroke-dashoffset:var(--len,600)}}
+.intro li::before{background:transparent;border:1px solid var(--line);color:var(--hottext);font-family:'Frank Ruhl Libre',serif}
+/* quick bar: pressed = abalone inlay dot */
+.qp{background:var(--pane);border-radius:12px;position:relative}
+.qp small,.qv small{letter-spacing:0;color:var(--mut)}
+.qp b{font-weight:600}
+.qp:hover{border-color:color-mix(in srgb,var(--blue) 60%,var(--line))}
+#qEar{display:none!important}
+body.ear-hide #hero{visibility:hidden}
+#views{display:flex}#views button{white-space:nowrap;flex:1 1 auto;padding:0 12px}
+@media(max-width:430px){#views{width:100%}#views button{padding:0 6px;font-size:14px}}
+#qChord[aria-pressed=true],#qLoop[aria-pressed=true],#qSwing[aria-pressed=true]{background:var(--pane);border-color:var(--blue)}
+#qEar[aria-pressed=true]::after,#qChord[aria-pressed=true]::after,#qLoop[aria-pressed=true]::after,#qSwing[aria-pressed=true]::after{content:"";position:absolute;top:9px;inset-inline-end:10px;width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
+.qtempo{background:var(--pane);border-radius:12px}
+.qv b{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:26px;line-height:1}
+.qb{background:var(--chip);border-radius:10px;font-weight:500}
+.qb:hover{background:var(--chip2)}
+/* stage */
+.fig{background:var(--pane);border-radius:16px}
+#cnow{font-family:'Frank Ruhl Libre',serif;font-weight:900;background:color-mix(in srgb,var(--card) 88%,transparent);border-color:var(--line);color:var(--hottext);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* chips & controls */
+.chip{border-radius:10px;background:var(--chip)}
+.chip[aria-pressed=true]{background:var(--blue);color:var(--onacc);font-weight:600}
+.pfilter .chip{border-radius:999px}
+.pcard{border-radius:12px;background:var(--pane);border:1px solid var(--line)}
+.pcard:hover{background:var(--chip)}
+.pcard polyline{stroke:var(--hot);stroke-width:1.8}
+.pcard circle{fill:var(--blue)}
+.pcard[aria-pressed=true]{background:var(--card);border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+select,input[type=text]{background:var(--pane);border-radius:10px}
+.tog input,input[type=range]{accent-color:var(--blue)}
+.sec>summary{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:19px}
+.sec>summary em{font-family:'IBM Plex Sans Hebrew',sans-serif}
+legend{color:var(--mut);font-weight:500}
+/* transport */
+.playbtn{background:var(--hotbtn);color:var(--onhot);box-shadow:0 0 0 6px color-mix(in srgb,var(--hot) 16%,transparent)}
+.playbtn:hover{transform:none;box-shadow:0 0 0 9px color-mix(in srgb,var(--hot) 22%,transparent)}
+.playbtn.busy::after{border-color:color-mix(in srgb,var(--onhot) 30%,transparent);border-top-color:var(--onhot)}
+.btn{border-radius:12px;background:var(--pane)}
+.btn:hover{background:var(--chip)}
+.btn.hot{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.skip{background:var(--pane)}
+.tinfo b{font-family:'Frank Ruhl Libre',serif;font-weight:900}
+.pulse.down,.favtop .badge{background:var(--hot);color:var(--onhot)}
+.notes i,.streak{color:var(--hottext)}
+#earBox{background:var(--card)}
+#earBox h3{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:24px}
+#earBox .earch button{background:var(--pane);border-radius:12px}
+#earBox .earch button.ok{background:var(--blue);border-color:var(--blue);color:var(--onacc)}
+#earBox .earch button.bad{background:var(--hotbtn);border-color:var(--hotbtn);color:var(--onhot)}
+:is(.btn,.chip,.playbtn,.skip,.pcard,.qp,.qb,.seg button,.lang,select,input,summary):focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:980px){#transport{background:color-mix(in srgb,var(--card) 94%,transparent)} .qv b{font-size:24px} #hero{height:36px;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){#hero.draw polyline{animation:none}}
 @media(prefers-reduced-motion:reduce){.favtop.pop{animation:none}.pulse.beat{animation:none}#settings{transition:none}#ph{display:none}.sec>summary::after,.playbtn,.chip{transition:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#3341e6">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1f0">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1512">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Patterns">
 <meta name="description" content="Scale &amp; Pattern Explorer — practice patterns for any scale or chord progression, with notation, tab and MP3.">
 </head>
 <body>
 <header class="appbar">
-  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="var(--blue)"/><rect x="7" y="19" width="4" height="8" rx="2" fill="#fff"/><rect x="13" y="14" width="4" height="13" rx="2" fill="#fff"/><rect x="19" y="9" width="4" height="18" rx="2" fill="#fff"/><circle cx="27" cy="9" r="3" fill="var(--hot)"/></svg><span class="wm">Scale &amp; Pattern Explorer<small data-t="tagshort"></small></span></div>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--card)" stroke="var(--line)"/><path d="M5 25 L10 21 L14 23 L19 13 L23 16 L29 8" fill="none" stroke="var(--hot)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="8" r="2.6" fill="var(--blue)"/></svg><span class="wm">Scale &amp; Pattern Explorer<small data-t="tagshort"></small></span></div>
   <div class="seg modes" role="group" id="modes"><button id="m-scale" data-t="modeScale"></button><button id="m-harm" data-t="modeHarm"></button></div>
   <button class="favtop" id="favtop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><span class="ftl" data-t="favT"></span><span class="badge" id="favcount" hidden></span></button>
   <button class="lang" id="lang"></button>
@@ -234,7 +309,7 @@ footer{padding:0 max(4vw,16px) 36px;color:var(--mut);font-size:13px;max-width:14
 <section class="stage">
   <div class="stagecard">
     <div class="stagehead">
-      <div class="now"><h2 id="title"></h2><p id="sub"></p></div>
+      <div class="now"><h2 id="title"></h2><p id="sub"></p><svg id="hero" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg></div>
       <div class="seg" id="views"></div>
     </div>
     <div class="quick">
@@ -1361,8 +1436,8 @@ function buildStatic() {
   chipRow($('moves'), 'move', [['s', t('moveS')], ['y', t('moveY')]]);
   chipRow($('nlabels'), 'nlabel', [['note', t('nl_note')], ['degree', t('nl_degree')], ['finger', t('nl_finger')]]);
   chipRow($('fmodes'), 'fmode', [['auto', t('fauto')], ['pos', t('fpos')], ['string', t('fstr')]]);
-  $('views').innerHTML = [['roll', t('vroll')], ['score', t('vscore')], ['neck', t('vneck')]].map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('');
-  $('views').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.view = b.dataset.v; save(); for (const x of $('views').children) x.setAttribute('aria-pressed', String(x.dataset.v === st.view)); draw(); };
+  $('views').innerHTML = [['roll', t('vroll')], ['score', t('vscore')], ['neck', t('vneck')], ['ear', t('earW')]].map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('');
+  $('views').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v === 'ear') { $('qEar').click(); return; } if (st.ear) { st.ear = false; ear = null; update(); } st.view = b.dataset.v; save(); for (const x of $('views').children) x.setAttribute('aria-pressed', String(x.dataset.v === st.view)); draw(); };
   $('fpos').innerHTML = Array.from({ length: 13 }, (_, i) => `<option value="${i + 1}">${t('posN')}${i + 1}</option>`).join('');
   $('fstr').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<option value="${i}">${t('strN')}${i}</option>`).join('');
   $('preset').innerHTML = PRESETS.map(p => `<option value="${p[0]}">${L() ? p[2] : p[1]}</option>`).join('') + `<option value="custom">${t('customProg')}</option>`;
@@ -1445,7 +1520,7 @@ $('sheetBtn').onclick = () => {
   let box = $('printSheet'); if (!box) { box = document.createElement('div'); box.id = 'printSheet'; document.body.appendChild(box); }
   box.innerHTML = html;
   const fallback = () => {
-    const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(nm(patObj))}</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Noto+Music&display=swap" rel="stylesheet"><style>body{font-family:Rubik,sans-serif;margin:24px;--ink:#000;--mut:#555;--pane:#fff;--hottext:#b3261e}.mus{font-family:"Noto Music",serif}.key{break-inside:avoid}h1{margin:0}h2{margin:12px 0 2px;font-size:15px}.meta{color:#555;font-size:13px}</style></head><body>${html}<script>setTimeout(()=>print(),600)<\/script><script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+    const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(nm(patObj))}</title><link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=IBM+Plex+Sans+Hebrew:wght@400;700&family=Noto+Music&display=swap" rel="stylesheet"><style>body{font-family:'IBM Plex Sans Hebrew',sans-serif;margin:24px;--ink:#000;--mut:#555;--pane:#fff;--hottext:#b3261e}.mus{font-family:"Noto Music",serif}.key{break-inside:avoid}h1{margin:0;font-family:'Frank Ruhl Libre',serif}h2{margin:12px 0 2px;font-size:16px;font-family:'Frank Ruhl Libre',serif}.meta{color:#555;font-size:13px}</style></head><body>${html}<script>setTimeout(()=>print(),600)<\/script><script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body></html>`;
     const fn = baseName(patObj) + ' - 12 keys.html', data = new TextEncoder().encode(doc);
     deliver(window.claude && window.claude.use ? fn.replace(/\.html$/, '.zip') : fn, window.claude && window.claude.use ? zip([{ name: fn, data }]) : data, window.claude && window.claude.use ? 'application/zip' : 'text/html').then(m => setStatus(m));
@@ -1562,7 +1637,7 @@ function update(live) {
   const press = (id, key) => { for (const b of $(id).querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b.dataset.v === String(st[key]))); };
   for (const b of $('subs').querySelectorAll('.chip')) { const v = +b.dataset.v; b.disabled = st.meter === '7/8' && !(Math.abs(v - 0.5) < 1e-6 || Math.abs(v - 0.25) < 1e-6); b.title = b.disabled ? t('only816') : ''; }
   [['subs','sub'],['meters','meter'],['grooves','groove'],['rhythms','rhythm'],['insts','inst'],['octs','oct'],['loopsc','loops'],['ramps','ramp'],['ksteps','keyStep'],['moves','move'],['fmodes','fmode'],['nlabels','nlabel']].forEach(([a, b]) => press(a, b));
-  for (const x of $('views').children) x.setAttribute('aria-pressed', String(x.dataset.v === st.view));
+  for (const x of $('views').children) x.setAttribute('aria-pressed', String(st.ear ? x.dataset.v === 'ear' : x.dataset.v === st.view));
   for (const b of $('keys').children) b.setAttribute('aria-pressed', String(+b.dataset.v === cur.root));
   $('m-scale').setAttribute('aria-pressed', String(st.mode === 'scale')); $('m-harm').setAttribute('aria-pressed', String(st.mode === 'harm'));
   $('lgTonic').textContent = st.mode === 'harm' ? t('key') : t('tonic');
@@ -1600,6 +1675,9 @@ function update(live) {
   if (!live) setPlayBtn(false);
   $('title').textContent = st.mode === 'harm' ? `${t('modeHarm')} · ${keyName(cur.root)}` : `${noteName(cur.root, cur.root)} ${cur.label}`;
   $('sub').innerHTML = ltr(nm(patObj));
+  { const hk = st.pattern + '|' + (patObj && patObj.grp || ''), hero = $('hero');
+    if (hero.dataset.k !== hk) { hero.dataset.k = hk; hero.innerHTML = contour({ ...patObj, id: 'hero:' + st.pattern }).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+      hero.classList.remove('draw'); const pl = hero.querySelector('polyline'); if (pl) { hero.style.setProperty('--len', Math.ceil(pl.getTotalLength ? pl.getTotalLength() * 6 : 600)); void hero.getBBox; requestAnimationFrame(() => hero.classList.add('draw')); } } }
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   $('tbpm').textContent = mmss(C.dur); $('tdur').textContent = `${st.bpm}${st.ramp ? '+' + st.ramp : ''} BPM`;
   $('qKeyL').textContent = st.mode === 'harm' ? t('key') : t('tonic'); $('qKeyV').textContent = noteName(cur.root, cur.root);
