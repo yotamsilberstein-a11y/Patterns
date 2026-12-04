@@ -769,7 +769,12 @@ function compose(o) {
     for (let b = 0; b * bar < seg.total; b++) pushBar(t + T(b * bar), beat, { bar: barNo++, si: b, final: seg.final, key: seg.key });
     t += T(seg.total); g += seg.total;
   }
-  if (o.voicing && o.voicing !== 'off' && o.mode !== 'harm' && VOICINGS[o.voicing] && VOICINGS[o.voicing].down && lead.length && Math.min(...lead.map(e => e.m)) < 55) for (const e of lead) e.m += 12;
+  if (o.voicing && o.voicing !== 'off' && o.mode !== 'harm' && VOICINGS[o.voicing] && lead.length) {
+    // keep the voiced chords inside a guitar's range: melody on top needs room below, chords built upward need room above
+    const lo = Math.min(...lead.map(e => e.m)), hi = Math.max(...lead.map(e => e.m)), V = VOICINGS[o.voicing];
+    const sh = V.down ? (lo < 52 && hi + 12 <= 86 ? 12 : 0) : (hi + V.up[V.up.length - 1] * 1.75 > 86 && lo - 12 >= 48 ? -12 : 0);
+    if (sh) for (const e of lead) e.m += sh;
+  }
   if (o.voicing && o.voicing !== 'off' && o.mode !== 'harm') for (const e of lead) { const v = voiceChord(e.m, e.key, o.ints, o.voicing); if (v) { e.vo = v.notes; e.top = v.top; e.cname = v.name; } }
   if (o.voicing && o.voicing !== 'off' && o.mode === 'harm') voiceLead(chords, o.voicing);
   return { lead, chords, beats, dur: t, start, steps: g, bar, spb, sub: o.sub, mode: o.mode, meter: o.meter || '4/4', q: M.q };
@@ -795,16 +800,17 @@ function chordShapes(ch, kind) {
   return out;
 }
 function voiceLead(chords, kind) {
-  let prev = null;
+  let prev = null, prevName = '';
   for (const c of chords) {
     if (c.ch.pedal || c.echo) continue;
     const shapes = chordShapes(c.ch, kind).filter(ms => ms[ms.length - 1] >= 60 && ms[ms.length - 1] <= 76 && ms[0] >= 43);
     if (!shapes.length) continue;
     const cost = ms => prev ? ms.reduce((a, m, i) => a + Math.abs(m - (prev[i] !== undefined ? prev[i] : prev[prev.length - 1])), 0) + Math.abs(ms[ms.length - 1] - prev[prev.length - 1]) * 0.5 : Math.abs(ms[ms.length - 1] - 67);
     let best = shapes[0]; for (const s of shapes) if (cost(s) < cost(best)) best = s;
-    c.vo = best; prev = best;
+    if (prev && prevName === c.ch.name && shapes.some(s => s.join() === prev.join())) best = prev;
+    c.vo = best; prev = best; prevName = c.ch.name;
   }
-  for (const c of chords) if (c.echo && !c.vo) { const src = chords.find(d => !d.echo && d.vo && d.ch.name === c.ch.name); if (src) c.vo = src.vo; }
+  chords.forEach((c, i) => { if (c.echo && !c.vo) { for (let j = i - 1; j >= 0; j--) if (!chords[j].echo) { if (chords[j].ch.name === c.ch.name) c.vo = chords[j].vo; break; } } });
 }
 // ---- diatonic chord voicings built from the scale on each pattern note ----
 const VOICINGS = {
@@ -1050,7 +1056,7 @@ function fingerChord(ms, ref) {
       if (!best || cost < best.cost) best = { cost, notes: acc.slice(), ctr };
       return;
     }
-    for (let s = minS; s <= 6 - (ns.length - 1 - i); s++) { const f = Math.round(ns[i]) - OPEN[s - 1]; if (f >= 0 && f <= 17) walk(i + 1, s + 1, acc.concat([{ s, f, m: ns[i] }])); }
+    for (let s = minS; s <= 6 - (ns.length - 1 - i); s++) { const f = Math.round(ns[i]) - OPEN[s - 1]; if (f >= 0 && f <= 20) walk(i + 1, s + 1, acc.concat([{ s, f, m: ns[i] }])); }
   };
   walk(0, 1, []);
   return best;
@@ -1137,7 +1143,7 @@ const I = {
   tagshort: ['פטרנים לתרגול בכל סולם ומהלך', 'Practice patterns for any scale or progression'],
   dlshort: ['MP3', 'MP3'], only816: ['ב-7/8 אפשר רק שמיניות או שש-עשריות', 'In 7/8 only 8ths or 16ths fit'], meter: ['משקל', 'Meter'], groove: ['גרוב (עם ליווי)', 'Groove (with backing)'],
   grooveOdd: ['הגרובים הברזילאיים וה"ישר" עובדים ב-4/4. במשקלים אחרים מתנגן ליווי לפי הפעמות.', 'Brazilian and straight grooves play in 4/4. Other meters get a pulse-based backing.'],
-  countIn: ['תיבת ספירה לפני הנגינה', 'Count-in bar before playing'], loopT: ['לופ רציף: הפטרן חוזר בלי הפסקה עד שעוצרים', 'Seamless loop: the pattern repeats without a gap until you stop'], loopPartT: ['רק חלק מהתיבות', 'Only some bars'], loopW: ['לופ', 'Loop'], earW: ['אוזן', 'Ear'], earQ: ['איזה פטרן זה?', 'Which pattern is this?'], earHint: ['האזן (לחץ נגן), ואז בחר', 'Listen (press play), then choose'], earPlay: ['▶ נגן', '▶ Play'], earReveal: ['גלה', 'Reveal'], earNext: ['פטרן הבא', 'Next pattern'], earExit: ['יציאה', 'Exit'], earOk: ['נכון! ✓', 'Correct! ✓'], earBad: ['לא בדיוק – זה: ', 'Not quite – it was: '], earScore: ['תוצאה: ', 'Score: '], sheetT: ['דף שיעור (PDF)', 'Lesson sheet (PDF)'], sheetName: ['שם על הדף', 'Name on the sheet'], sheetBtn: ['צור דף שיעור ב-12 טונליות', 'Make a 12-key lesson sheet'], sheetHint: ['תווים וטאב של הפטרן ב-12 הטונליות (מעגל הקוורטות). בחלון ההדפסה בחר "שמור כ-PDF" או שתף.', 'Notation and tab in all 12 keys (cycle of fourths). In the print dialog choose “Save as PDF” or share.'], sheetKeys: ['12 טונליות · מעגל הקוורטות', '12 keys · cycle of fourths'], click24: ['רק על 2 ו-4 (כמו הייהאט בג׳אז)', 'Only on 2 and 4 (jazz hi-hat)'], dispT: ['הזזה ריתמית', 'Rhythmic displacement'], dispHint: ['הפטרן מתחיל אחרי הפעמה – אותם צלילים, פראזה אחרת', 'The pattern starts after the downbeat – same notes, a new phrase'], dispW: ['הזזה', 'Shift'], lm_seamless: ['רציף', 'Seamless'], lm_pause: ['עם הפסקה', 'With pause'], lm_once: ['פעם אחת', 'Once'], lm_seamlessL: ['רציף – הסוף הוא ההתחלה של הסיבוב הבא', 'Seamless – the end is the start of the next round'], lm_pauseL: ['חוזר אחרי הפסקה של 2 שניות', 'Repeats after a 2-second pause'], lm_onceL: ['פעם אחת, בלי לופ', 'Once, no loop'], chordsW: ['אקורדים', 'Chords'], onW: ['פועל', 'On'], offW: ['כבוי', 'Off'], fromBar: ['מתיבה', 'From bar'], toBar: ['עד', 'to'],
+  countIn: ['תיבת ספירה לפני הנגינה', 'Count-in bar before playing'], loopT: ['לופ רציף: הפטרן חוזר בלי הפסקה עד שעוצרים', 'Seamless loop: the pattern repeats without a gap until you stop'], loopPartT: ['רק חלק מהתיבות', 'Only some bars'], loopW: ['לופ', 'Loop'], earW: ['אוזן', 'Ear'], earQ: ['איזה פטרן זה?', 'Which pattern is this?'], earHint: ['האזן (לחץ נגן), ואז בחר', 'Listen (press play), then choose'], earPlay: ['▶ נגן', '▶ Play'], earReveal: ['גלה', 'Reveal'], earNext: ['פטרן הבא', 'Next pattern'], earExit: ['יציאה', 'Exit'], earOk: ['נכון! ✓', 'Correct! ✓'], earBad: ['לא בדיוק – זה: ', 'Not quite – it was: '], earScore: ['תוצאה: ', 'Score: '], sheetT: ['דף שיעור (PDF)', 'Lesson sheet (PDF)'], sheetName: ['שם על הדף', 'Name on the sheet'], sheetBtn: ['צור דף שיעור ב-12 טונליות', 'Make a 12-key lesson sheet'], sheetHint: ['תווים וטאב של הפטרן ב-12 הטונליות (מעגל הקוורטות). בחלון ההדפסה בחר "שמור כ-PDF" או שתף.', 'Notation and tab in all 12 keys (cycle of fourths). In the print dialog choose “Save as PDF” or share.'], sheetKeys: ['12 טונליות · מעגל הקוורטות', '12 keys · cycle of fourths'], click24: ['רק על 2 ו-4 (כמו הייהאט בג׳אז)', 'Only on 2 and 4 (jazz hi-hat)'], dispT: ['הזזה ריתמית', 'Rhythmic displacement'], dispHint: ['הפטרן מתחיל אחרי הפעמה – אותם צלילים, פראזה אחרת', 'The pattern starts after the downbeat – same notes, a new phrase'], dispW: ['הזזה', 'Shift'], lm_seamless: ['רציף', 'Seamless'], lm_pause: ['עם הפסקה', 'With pause'], lm_once: ['פעם אחת', 'Once'], lm_seamlessL: ['רציף, בלי הפסקה', 'Seamless, no gap'], lm_pauseL: ['חוזר אחרי הפסקה של 2 שניות', 'Repeats after a 2-second pause'], lm_onceL: ['פעם אחת, בלי לופ', 'Once, no loop'], chordsW: ['אקורדים', 'Chords'], onW: ['פועל', 'On'], offW: ['כבוי', 'Off'], fromBar: ['מתיבה', 'From bar'], toBar: ['עד', 'to'],
   target: ['נחיתה על צלילי האקורד (טרצה ושביעית, עם תו גישה)', 'Land on chord tones (3rd & 7th, with an approach note)'], countW: ['ספירה', 'Count'],
   todayT: ['תרגול היום', "Today's practice"], todayHint: ['שלושה תרגילים חדשים בכל יום. סמן ✓ כשסיימת, והטמפו שתרגלת יישמר כדי שמחר יעלה קצת.', 'Three new exercises every day. Tick ✓ when done; the tempo you practiced is saved so tomorrow it goes up a bit.'],
   streakW: ['רצף', 'Streak'], daysW: ['ימים', 'days'], dayW: ['יום', 'day'], todayW: ['היום', 'today'], markDone: ['סמן שסיימתי', 'Mark as done'], feel: ['פיל', 'Feel'], straight: ['ישר', 'Straight'], swingW: ['סווינג', 'Swing'], range: ['טווח הפטרן', 'Pattern range'], oct1: ['אוקטבה אחת', '1 octave'], oct2: ['2 אוקטבות', '2 octaves'], oct3: ['3 אוקטבות', '3 octaves'], cloudOn: ['✓ המועדפים, הסולמות והפטרנים שלך נשמרים בחשבון Claude שלך ויופיעו בכל מכשיר.', '✓ Your favorites, scales and patterns are saved to your Claude account and appear on every device.'], cloudOff: ['המועדפים נשמרים רק בדפדפן הזה.', 'Favorites are saved in this browser only.'], favPlay: ['נגן', 'Play'], favDl1: ['הורד MP3', 'Download MP3'], prevPat: ['הפטרן הקודם', 'Previous pattern'], nextPat: ['הפטרן הבא', 'Next pattern'], settingsT: ['הגדרות', 'Settings'], done: ['סיום', 'Done'], searchPat: ['חפש פטרן…', 'Search patterns…'], all: ['הכל', 'All'],
@@ -1271,7 +1277,7 @@ function encodeState() {
   const pat = st.pattern.startsWith('m:') ? 'c' + (st.myPats[+st.pattern.slice(2)] || { cell: [0] }).cell.map(i => String.fromCharCode(97 + i)).join('') + (st.myPats[+st.pattern.slice(2)] || {}).move : st.pattern;
   const flags = [['even','e'],['swing','s'],['drone','d'],['click','k'],['acc','a'],['call','c'],['allKeys','y']].filter(([k]) => st[k]).map(f => f[1]).join('') || 'n';
   const prog = st.mode === 'harm' && progP && progP.bars ? progP.bars.map(b => b.map(c => c.root.toString(16) + c.qi.toString(36)).join('')).join('z') : 'n';
-  return ['p1', st.mode === 'harm' ? 'h' : 's', cur.root.toString(16), sc, pat, st.bpm, Math.round(1 / st.sub), st.oct, st.loops, flags, st.inst, st.rhythm, st.ramp, st.keyStep, prog, st.meter.replace('/', ''), st.groove, st.countIn ? 1 : 0].join('-');
+  return ['p1', st.mode === 'harm' ? 'h' : 's', cur.root.toString(16), sc, pat, st.bpm, Math.round(1 / st.sub), st.oct, st.loops, flags, st.inst, st.rhythm, st.ramp, st.keyStep, prog, st.meter.replace('/', ''), st.groove, st.countIn ? 1 : 0, st.voicing, Math.round((+st.disp || 0) * 2), st.click24 ? 1 : 0, st.target ? 1 : 0].join('-');
 }
 function decodeState(h) {
   const p = h.replace(/^#/, '').split('-');
@@ -1289,6 +1295,7 @@ function decodeState(h) {
   for (const [k, f] of [['even','e'],['swing','s'],['drone','d'],['click','k'],['acc','a'],['call','c'],['allKeys','y']]) st[k] = p[9].includes(f);
   if (INSTR[p[10]]) st.inst = p[10]; st.rhythm = p[11]; st.ramp = +p[12] || 0; st.keyStep = +p[13] || 5;
   if (p[15]) { const mt = p[15].length === 2 ? p[15][0] + '/' + p[15][1] : '4/4'; if (METERS[mt]) st.meter = mt; } if (p[16] && GROOVES[p[16]]) st.groove = p[16]; if (p[17]) st.countIn = p[17] === '1';
+  if (p[18]) st.voicing = p[18] === 'off' || VOICINGS[p[18]] ? p[18] : 'off'; if (p[19]) st.disp = (+p[19] || 0) / 2; if (p[20]) st.click24 = p[20] === '1'; if (p[21]) st.target = p[21] === '1';
   if (p[14] !== 'n') st.prog = p[14].split('z').map(b => (b.match(/../g) || []).map(c => { const q = QUAL[parseInt(c[1], 36)]; return keyName(parseInt(c[0], 16)) + (q ? q[4] : ''); }).join(' ')).join(' | '), st.preset = 'custom';
 }
 
@@ -1425,6 +1432,7 @@ $('qEar').onclick = () => { st.ear = !st.ear; if (st.ear) { stop(); earNew(); } 
 // ---------- printable lesson sheet: the pattern in all 12 keys ----------
 $('sheetName').value = st.sheetName || '';
 $('sheetName').oninput = e => { st.sheetName = e.target.value; save(); };
+let sheetAuto = false;
 $('sheetBtn').onclick = () => {
   const W = 700, keys = Array.from({ length: 12 }, (_, k) => pc(cur.root + k * 5)), base = opts(patObj);
   let html = `<h1>${esc(nm(patObj))}</h1><div class="meta">${esc(st.mode === 'harm' ? (progP.bars || []).map(b => b.map(c => chordName(c, 0)).join(' ')).join(' | ') : cur.label)} · ${esc(t('sheetKeys'))}${st.voicing !== 'off' ? ' · ' + esc(VOICINGS[st.voicing][L() ? 'en' : 'he']) : ''}${st.sheetName ? ' · ' + esc(st.sheetName) : ''}</div>`;
@@ -1443,6 +1451,8 @@ $('sheetBtn').onclick = () => {
     deliver(window.claude && window.claude.use ? fn.replace(/\.html$/, '.zip') : fn, window.claude && window.claude.use ? zip([{ name: fn, data }]) : data, window.claude && window.claude.use ? 'application/zip' : 'text/html').then(m => setStatus(m));
   };
   if (window.claude && window.claude.use) { fallback(); return; }
+  // iPhone home-screen apps can't open the print dialog: open the same sheet in Safari, which prints it right away
+  if (navigator.standalone === true && !sheetAuto) { window.open(APP_URL + '#' + encodeState() + '~sheet', '_blank'); return; }
   try { if (typeof window.print !== 'function') throw 0; window.print(); } catch (err) { fallback(); }
 };
 const DISPS = [[0, 'ללא', 'None'], [0.5, 'שמינית', '1/8'], [1, 'פעמה', '1 beat'], [1.5, 'פעמה וחצי', '1½ beats'], [2, '2 פעמות', '2 beats'], [3, '3 פעמות', '3 beats']];
@@ -2093,11 +2103,13 @@ $('share').onclick = async () => {
   catch (e) { $('linkbox').hidden = false; $('linkbox').value = link; $('linkbox').select(); setStatus(t('linkManual')); }
 };
 
-if (location.hash.startsWith('#p1-')) decodeState(location.hash);
+const wantSheet = /~sheet$/.test(location.hash);
+if (location.hash.startsWith('#p1-')) decodeState(location.hash.replace(/~sheet$/, ''));
 window.addEventListener('hashchange', () => { if (location.hash.startsWith('#p1-')) { decodeState(location.hash); update(); } });
 $('custom').value = st.custom; $('cell').value = st.cellText;
 try { buildStatic(); update(); } catch (err) { st = { ...DEF, favs: st.favs || [], mine: st.mine || [], myPats: [] }; try { localStorage.removeItem('scalepat2'); } catch (e) {} buildStatic(); update(); }
 getLame(); renderCloudNote(); cloudInit();
+if (wantSheet) { sheetAuto = true; history.replaceState(null, '', location.pathname + location.hash.replace(/~sheet$/, '')); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => $('sheetBtn').click(), 400)); }
 }
 </script>
 </body>
