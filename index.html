@@ -47,6 +47,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;padding:24p
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,a,label,.qp,.chip,.pcard{touch-action:manipulation}
 @media(max-width:980px){input,select,textarea{font-size:16px!important}}
+#earBox{position:absolute;inset:0;z-index:4;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:16px;text-align:center;overflow:auto}
+#earBox h3{margin:0;font-size:19px}#earBox .earq{font-size:30px;line-height:1.2;padding-top:2px}#earBox p{margin:0}
+#earBox .earch{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:440px}
+#earBox .earch button,#earBox .earnav button{padding:12px 10px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation}
+#earBox .earch button.ok{background:#1f9d55;color:#fff;border-color:#1f9d55}#earBox .earch button.bad{background:var(--hotbtn);color:#fff;border-color:var(--hotbtn)}
+#earBox .earnav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#earBox .earsc{color:var(--mut);font-size:13px}
+body.ear-hide #sub,body.ear-hide #qPatV,body.ear-hide #names,body.ear-hide #sumPat,body.ear-hide #pats{filter:blur(7px);pointer-events:none;user-select:none}
+#printSheet{display:none}
+@media print{body>*:not(#printSheet){display:none!important}#printSheet{display:block!important;color:#000;--ink:#000;--mut:#555;--pane:#fff;--hottext:#b3261e;--line:#ccc}#printSheet .key{break-inside:avoid;margin:0 0 14px}#printSheet h1{font:700 20px Rubik,sans-serif;margin:0 0 2px}#printSheet h2{font:700 15px Rubik,sans-serif;margin:10px 0 2px}#printSheet .meta{font:13px Rubik,sans-serif;color:#555;margin-bottom:8px}@page{margin:12mm}}
 #cnow{position:absolute;top:10px;right:14px;z-index:3;padding:4px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:22px;font-weight:800;direction:ltr;pointer-events:none}
 .fig{position:relative;min-height:340px;height:50vh;max-height:580px;background:var(--pane);border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -62,7 +71,7 @@ button,a,label,.qp,.chip,.pcard{touch-action:manipulation}
 .qp small,.qv small{font-size:12px;color:var(--mut);line-height:1.2}
 .qp b{font-size:16px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .qp:hover{border-color:var(--blue)}
-#qChord[aria-pressed=true],#qLoop[aria-pressed=true],#qSwing[aria-pressed=true]{border-color:var(--blue);background:var(--row)}
+#qEar[aria-pressed=true],#qChord[aria-pressed=true],#qLoop[aria-pressed=true],#qSwing[aria-pressed=true]{border-color:var(--blue);background:var(--row)}
 .qtempo{display:flex;align-items:center;gap:4px;padding:4px;border-radius:16px;border:1px solid var(--line);background:var(--pane)}
 .qv{display:flex;flex-direction:column;align-items:center;min-width:56px;line-height:1.15}.qv b{font-size:20px;font-weight:800}
 .qb{width:44px;height:44px;border-radius:12px;border:0;background:var(--chip);font-size:22px;font-weight:700;cursor:pointer}
@@ -234,12 +243,13 @@ footer{padding:0 max(4vw,16px) 36px;color:var(--mut);font-size:13px;max-width:14
       <button class="qp grow" id="qPat" data-sec="sec-pat"><small data-t="pattern"></small><b id="qPatV"></b></button>
       <button class="qp" id="qSwing"><small data-t="feel"></small><b id="qSwingV"></b></button>
       <button class="qp" id="qChord"><small data-t="chordsW"></small><b id="qChordV"></b></button>
+      <button class="qp" id="qEar"><small data-t="earW"></small><b id="qEarV"></b></button>
       <button class="qp" id="qLoop"><small data-t="loopW"></small><b id="qLoopV"></b></button>
       <div class="qtempo"><button id="tminus" class="qb">−</button><div class="qv" role="button" tabindex="0"><small data-t="tempo"></small><b id="qbpm"></b></div><button id="tplus" class="qb">+</button><button id="tap" class="qb tap" data-t="tapT"></button></div>
     </div>
     <div class="qslider" id="qslider" hidden><span>40</span><input type="range" id="qrange" min="40" max="320" step="10" aria-label="tempo"><span>320</span></div>
     <ol class="intro" id="intro"><li data-t="i1"></li><li data-t="i2"></li><li data-t="i3"></li></ol>
-    <div class="fig" id="fig"><div id="cnow" hidden aria-live="off"></div><svg id="roll" role="img"></svg><div id="score" hidden role="region" tabindex="0"></div><svg id="neck" role="img" style="display:none"></svg></div>
+    <div class="fig" id="fig"><div id="cnow" hidden aria-live="off"></div><div id="earBox" hidden></div><svg id="roll" role="img"></svg><div id="score" hidden role="region" tabindex="0"></div><svg id="neck" role="img" style="display:none"></svg></div>
     <div class="bar" id="transport">
       <div class="pgroup"><button class="skip" id="prevPat"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.5a1 1 0 0 0-2 0v13a1 1 0 0 0 2 0zM19 6.3v11.4a1 1 0 0 1-1.55.83L9.3 13.1a1.3 1.3 0 0 1 0-2.2l8.15-5.43A1 1 0 0 1 19 6.3z"/></svg><span class="sr" data-t="prevPat"></span></button><button class="playbtn" id="play"></button><button class="skip" id="nextPat"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5.5a1 1 0 0 1 2 0v13a1 1 0 0 1-2 0zM5 6.3v11.4a1 1 0 0 0 1.55.83l8.15-5.43a1.3 1.3 0 0 0 0-2.2L6.55 5.47A1 1 0 0 0 5 6.3z"/></svg><span class="sr" data-t="nextPat"></span></button></div>
       <div class="tinfo"><b id="tbpm"></b><span id="tdur"></span></div><span class="pulse" id="pulse" aria-hidden="true"></span>
@@ -331,13 +341,20 @@ footer{padding:0 max(4vw,16px) 36px;color:var(--mut);font-size:13px;max-width:14
       <label class="tog"><input type="checkbox" id="even"> <span data-t="even"></span></label>
       <label class="tog" id="tgDrone"><input type="checkbox" id="drone"> <span data-t="drone"></span></label>
       <label class="tog"><input type="checkbox" id="click"> <span data-t="click"></span></label>
+      <label class="tog" id="tgClick24"><input type="checkbox" id="click24"> <span data-t="click24"></span></label>
     </fieldset>
+    <fieldset id="fsDisp"><legend data-t="dispT"></legend><div class="chips" id="disps"></div><p class="hint" data-t="dispHint"></p></fieldset>
   </div></details>
   <details class="sec" id="sec-gtr"><summary><span data-t="fingering"></span><em id="sumGtr"></em></summary><div class="body">
     <div class="chips" id="fmodes"></div>
     <fieldset><legend data-t="nLabels"></legend><div class="chips" id="nlabels"></div></fieldset>
     <label class="tog"><input type="checkbox" id="lefty"> <span data-t="lefty"></span></label>
     <label class="tog"><input type="checkbox" id="withXml"> <span data-t="withXml"></span></label>
+    <fieldset id="fsSheet"><legend data-t="sheetT"></legend>
+      <label class="row"><span data-t="sheetName"></span> <input type="text" id="sheetName" maxlength="60" autocomplete="off"></label>
+      <button class="btn" id="sheetBtn" type="button"><span data-t="sheetBtn"></span></button>
+      <p class="hint" data-t="sheetHint"></p>
+    </fieldset>
     <select id="fpos" hidden aria-label="position"></select><select id="fstr" hidden aria-label="string"></select>
   </div></details>
 </aside>
@@ -665,7 +682,7 @@ function scaleSeg(o, root) {
   const P = buildPool(root, o.ints, o.oct), pat = o.pat;
   let s = pat.fn(P, o.ints.length, o.seed || 1, o.ints);
   if (!s.length) s = updown(P, [0], 0);
-  const notes = []; let p = 0;
+  const notes = []; let p = Math.max(0, Math.round(o.disp || 0));
   s.forEach(([m, st], i) => { const len = o.even ? 1 : st; notes.push({ p, len, m, acc: pat.grp ? i % pat.grp === 0 : undefined }); p += len; });
   const start = o.even ? Math.ceil(p / spb) * spb : p;
   const end = Math.ceil((start + 2 * spb) / bar) * bar;
@@ -754,7 +771,40 @@ function compose(o) {
   }
   if (o.voicing && o.voicing !== 'off' && o.mode !== 'harm' && VOICINGS[o.voicing] && VOICINGS[o.voicing].down && lead.length && Math.min(...lead.map(e => e.m)) < 55) for (const e of lead) e.m += 12;
   if (o.voicing && o.voicing !== 'off' && o.mode !== 'harm') for (const e of lead) { const v = voiceChord(e.m, e.key, o.ints, o.voicing); if (v) { e.vo = v.notes; e.top = v.top; e.cname = v.name; } }
+  if (o.voicing && o.voicing !== 'off' && o.mode === 'harm') voiceLead(chords, o.voicing);
   return { lead, chords, beats, dur: t, start, steps: g, bar, spb, sub: o.sub, mode: o.mode, meter: o.meter || '4/4', q: M.q };
+}
+// Voice the progression's chords (harmony mode) so each chord moves to the nearest inversion of the next.
+function chordShapes(ch, kind) {
+  const r = ch.root, T = ch.tones || [4, 7, 10, 2], pcs = kind === 'triad' ? [0, T[0], T[1]] : [0, T[0], T[1], T[2]];
+  const out = [];
+  if (kind === 'quartal') {
+    const ints = (scaleById(ch.scale) || {}).ints || [0, 2, 4, 5, 7, 9, 11];
+    for (let base = 45; base <= 62; base++) if (pc(base) === pc(r)) { const d = scaleDeg(base, pc(r), ints); if (d == null) continue; out.push([0, 3, 6, 9].map(k => degNote(d + k, pc(r), ints))); }
+    return out;
+  }
+  for (let inv = 0; inv < pcs.length; inv++) {
+    const order = pcs.slice(inv).concat(pcs.slice(0, inv));
+    for (let base = 46; base <= 64; base++) {
+      if (pc(base) !== pc(r + order[0])) continue;
+      const ms = [base]; for (let k = 1; k < order.length; k++) { let m = ms[k - 1] + 1; while (pc(m) !== pc(r + order[k])) m++; ms.push(m); }
+      if (kind === 'drop2') { ms[ms.length - 2] -= 12; ms.sort((a, b) => a - b); }
+      out.push(ms);
+    }
+  }
+  return out;
+}
+function voiceLead(chords, kind) {
+  let prev = null;
+  for (const c of chords) {
+    if (c.ch.pedal || c.echo) continue;
+    const shapes = chordShapes(c.ch, kind).filter(ms => ms[ms.length - 1] >= 60 && ms[ms.length - 1] <= 76 && ms[0] >= 43);
+    if (!shapes.length) continue;
+    const cost = ms => prev ? ms.reduce((a, m, i) => a + Math.abs(m - (prev[i] !== undefined ? prev[i] : prev[prev.length - 1])), 0) + Math.abs(ms[ms.length - 1] - prev[prev.length - 1]) * 0.5 : Math.abs(ms[ms.length - 1] - 67);
+    let best = shapes[0]; for (const s of shapes) if (cost(s) < cost(best)) best = s;
+    c.vo = best; prev = best;
+  }
+  for (const c of chords) if (c.echo && !c.vo) { const src = chords.find(d => !d.echo && d.vo && d.ch.name === c.ch.name); if (src) c.vo = src.vo; }
 }
 // ---- diatonic chord voicings built from the scale on each pattern note ----
 const VOICINGS = {
@@ -890,7 +940,7 @@ function synth(C, o) {
         let bp = 0;
         for (const [m, l] of bass) { pluck(out, Math.floor((c.t0 + bp * c.beat) * SR), l * c.beat * 0.92, hz(m), 0.55, 0.14, 0.9993); bp += l; }
       }
-      if (!c.ch.pedal) {
+      if (!c.ch.pedal && !c.vo) {
         const tones = [bt[0], bt[2], bt[3]].map(x => near(r + x, 52, 66, prevV));
         prevV = tones.reduce((a, b) => a + b, 0) / tones.length;
         let hits;
@@ -924,6 +974,19 @@ function synth(C, o) {
       if (!b.swing && b.beat > 0.2) ride(out, Math.floor((b.t + b.beat / 2) * SR), 0.16);
     }
   }
+  if (C.mode === 'harm') {
+    const GRv = GROOVES[o.groove] && GROOVES[o.groove].comp && C.q === 4 ? GROOVES[o.groove] : null;
+    for (const c of C.chords) {
+      if (!c.vo) continue;
+      const s16 = c.beat / 4, slot16 = Math.round((c.t1 - c.t0) / s16), nb = Math.max(1, Math.round((c.t1 - c.t0) / c.beat));
+      let hits;
+      if (c.final || !o.acc) hits = [[0, slot16 * 0.97]];
+      else if (GRv) hits = GRv.comp.filter(([p]) => p < slot16).map(([p, l]) => [p, Math.min(l, slot16 - p)]);
+      else hits = nb >= 4 ? [[0, 4.8], [6.56, 1.8]] : [[0, Math.min(4.8, nb * 3.2)]];
+      const amp = (o.acc ? 0.1 : 0.085) * (4 / (c.vo.length + 1));
+      for (const [at, l] of hits) c.vo.forEach((m, i) => rhodes(out, Math.floor((c.t0 + at * s16) * SR) + (o.inst === 'guitar' ? i * 70 : 0), l * s16, hz(m), amp));
+    }
+  }
   if (o.drone && C.mode !== 'harm') {
     const mus = C.beats.filter(b => !b.countIn), segs = []; let s0i = 0;
     mus.forEach((b, i) => { const nx = mus[i + 1]; if (!nx || nx.key !== b.key || nx.si === 0 && nx.idx === 0) { segs.push([mus[s0i].t, b.t + b.beat, b.key]); s0i = i + 1; } });
@@ -939,6 +1002,7 @@ function synth(C, o) {
     const s0 = Math.floor(b.t * SR);
     if (b.countIn) { stick(out, s0, b.idx === 0 ? 0.5 : 0.35); continue; }
     if (!o.click) continue;
+    if (o.click24 && C.q === 4) { if (b.idx % 2 === 1 && !b.final) { hat(out, s0, 0.3); for (let n = 0; n < 700 && s0 + n < out.length; n++) out[s0 + n] += Math.sin(2 * Math.PI * 1800 * n / SR) * Math.exp(-n / 120) * 0.12; } continue; }
     const f = b.idx === 0 ? 2400 : b.strong ? 2000 : 1600;
     for (let n = 0; n < 900 && s0 + n < out.length; n++) out[s0 + n] += Math.sin(2 * Math.PI * f * n / SR) * Math.exp(-n / 160) * 0.22;
   }
@@ -972,6 +1036,31 @@ function finger(ms, mode, arg) {
   let j = cost.indexOf(Math.min(...cost)); const res = new Array(ms.length);
   for (let i = ms.length - 1; i >= 0; i--) { res[i] = cands[i][j]; if (i > 0) j = back[i - 1][j]; }
   return res;
+}
+
+// Chord shapes on the neck: distinct strings, higher notes on higher strings, a hand-sized fret span, close to the last shape.
+function fingerChord(ms, ref) {
+  const ns = [...ms].sort((a, b) => b - a); let best = null;
+  const walk = (i, minS, acc) => {
+    if (i === ns.length) {
+      const fr = acc.filter(x => x.f > 0).map(x => x.f), lo = fr.length ? Math.min(...fr) : 0, hi = fr.length ? Math.max(...fr) : 0;
+      if (hi - lo > 4) return;
+      const ctr = fr.length ? (lo + hi) / 2 : 2, skips = acc[acc.length - 1].s - acc[0].s - (acc.length - 1);
+      const cost = (hi - lo) * 0.6 + skips * 1.6 + (ref == null ? Math.abs(ctr - 6) * 0.25 : Math.abs(ctr - ref) * 0.9) + (acc[0].s > 2 ? (acc[0].s - 2) * 0.8 : 0) + fr.filter(f => f > 15).length;
+      if (!best || cost < best.cost) best = { cost, notes: acc.slice(), ctr };
+      return;
+    }
+    for (let s = minS; s <= 6 - (ns.length - 1 - i); s++) { const f = Math.round(ns[i]) - OPEN[s - 1]; if (f >= 0 && f <= 17) walk(i + 1, s + 1, acc.concat([{ s, f, m: ns[i] }])); }
+  };
+  walk(0, 1, []);
+  return best;
+}
+function fingerChords(lead, F, chords) {
+  let ref = null;
+  lead.forEach((e, i) => { if (!e.vo) return; const b = fingerChord([e.m, ...e.vo], ref); if (b) { ref = b.ctr; F[i] = { ...(b.notes.find(x => x.m === e.m) || F[i]), chord: b.notes }; } });
+  ref = null;
+  for (const c of chords || []) if (c.vo) { const b = fingerChord(c.vo, ref); if (b) { ref = b.ctr; c.shape = b.notes; } }
+  return F;
 }
 
 // ---- MusicXML ----
@@ -1024,6 +1113,10 @@ function toMusicXML(C, title, fing, bpm) {
       const art = n.e.acc && !n.tieStop ? '<articulations><accent/></articulations>' : '';
       if (tech || ties || art) x += `<notations>${tech}${ties}${art}</notations>`;
       x += '</note>';
+      if (n.e.vo) for (const vm of n.e.vo) {
+        const sv = spell(vm + 12, n.e.key), cf = n.f && n.f.chord ? n.f.chord.find(q => q.m === vm) : null;
+        x += `<note><chord/><pitch><step>${sv.L}</step>${sv.a ? `<alter>${sv.a}</alter>` : ''}<octave>${sv.o}</octave></pitch><duration>${d}</duration><voice>1</voice><type>${type}</type>${dot ? '<dot/>' : ''}${TM}${cf ? `<notations><technical><string>${cf.s}</string><fret>${cf.f}</fret></technical></notations>` : ''}</note>`;
+      }
     }
     if (mi === measures.length - 1) x += '<barline location="right"><bar-style>light-heavy</bar-style></barline>';
     x += '</measure>';
@@ -1031,7 +1124,7 @@ function toMusicXML(C, title, fing, bpm) {
   return x + '</part></score-partwise>';
 }
 
-if (typeof module !== 'undefined') module.exports = { METERS, GROOVES, SCALES, GROUPS, PATTERNS, PGROUPS, PRESETS, QUAL, INSTR, compose, synth, finger, toMusicXML, parseScale, parseProg, parseChord, parseCell, customPattern, presetText, spell, noteName, keyName, scaleById, period, pc, SR };
+if (typeof module !== 'undefined') module.exports = { METERS, GROOVES, SCALES, GROUPS, PATTERNS, PGROUPS, PRESETS, QUAL, INSTR, compose, synth, finger, fingerChords, toMusicXML, parseScale, parseProg, parseChord, parseCell, customPattern, presetText, spell, noteName, keyName, scaleById, period, pc, SR };
 
 </script>
 <script>
@@ -1044,7 +1137,7 @@ const I = {
   tagshort: ['פטרנים לתרגול בכל סולם ומהלך', 'Practice patterns for any scale or progression'],
   dlshort: ['MP3', 'MP3'], only816: ['ב-7/8 אפשר רק שמיניות או שש-עשריות', 'In 7/8 only 8ths or 16ths fit'], meter: ['משקל', 'Meter'], groove: ['גרוב (עם ליווי)', 'Groove (with backing)'],
   grooveOdd: ['הגרובים הברזילאיים וה"ישר" עובדים ב-4/4. במשקלים אחרים מתנגן ליווי לפי הפעמות.', 'Brazilian and straight grooves play in 4/4. Other meters get a pulse-based backing.'],
-  countIn: ['תיבת ספירה לפני הנגינה', 'Count-in bar before playing'], loopT: ['לופ רציף: הפטרן חוזר בלי הפסקה עד שעוצרים', 'Seamless loop: the pattern repeats without a gap until you stop'], loopPartT: ['רק חלק מהתיבות', 'Only some bars'], loopW: ['לופ', 'Loop'], lm_seamless: ['רציף', 'Seamless'], lm_pause: ['עם הפסקה', 'With pause'], lm_once: ['פעם אחת', 'Once'], lm_seamlessL: ['רציף – הסוף הוא ההתחלה של הסיבוב הבא', 'Seamless – the end is the start of the next round'], lm_pauseL: ['חוזר אחרי הפסקה של 2 שניות', 'Repeats after a 2-second pause'], lm_onceL: ['פעם אחת, בלי לופ', 'Once, no loop'], chordsW: ['אקורדים', 'Chords'], onW: ['פועל', 'On'], offW: ['כבוי', 'Off'], fromBar: ['מתיבה', 'From bar'], toBar: ['עד', 'to'],
+  countIn: ['תיבת ספירה לפני הנגינה', 'Count-in bar before playing'], loopT: ['לופ רציף: הפטרן חוזר בלי הפסקה עד שעוצרים', 'Seamless loop: the pattern repeats without a gap until you stop'], loopPartT: ['רק חלק מהתיבות', 'Only some bars'], loopW: ['לופ', 'Loop'], earW: ['אוזן', 'Ear'], earQ: ['איזה פטרן זה?', 'Which pattern is this?'], earHint: ['האזן (לחץ נגן), ואז בחר', 'Listen (press play), then choose'], earPlay: ['▶ נגן', '▶ Play'], earReveal: ['גלה', 'Reveal'], earNext: ['פטרן הבא', 'Next pattern'], earExit: ['יציאה', 'Exit'], earOk: ['נכון! ✓', 'Correct! ✓'], earBad: ['לא בדיוק – זה: ', 'Not quite – it was: '], earScore: ['תוצאה: ', 'Score: '], sheetT: ['דף שיעור (PDF)', 'Lesson sheet (PDF)'], sheetName: ['שם על הדף', 'Name on the sheet'], sheetBtn: ['צור דף שיעור ב-12 טונליות', 'Make a 12-key lesson sheet'], sheetHint: ['תווים וטאב של הפטרן ב-12 הטונליות (מעגל הקוורטות). בחלון ההדפסה בחר "שמור כ-PDF" או שתף.', 'Notation and tab in all 12 keys (cycle of fourths). In the print dialog choose “Save as PDF” or share.'], sheetKeys: ['12 טונליות · מעגל הקוורטות', '12 keys · cycle of fourths'], click24: ['רק על 2 ו-4 (כמו הייהאט בג׳אז)', 'Only on 2 and 4 (jazz hi-hat)'], dispT: ['הזזה ריתמית', 'Rhythmic displacement'], dispHint: ['הפטרן מתחיל אחרי הפעמה – אותם צלילים, פראזה אחרת', 'The pattern starts after the downbeat – same notes, a new phrase'], dispW: ['הזזה', 'Shift'], lm_seamless: ['רציף', 'Seamless'], lm_pause: ['עם הפסקה', 'With pause'], lm_once: ['פעם אחת', 'Once'], lm_seamlessL: ['רציף – הסוף הוא ההתחלה של הסיבוב הבא', 'Seamless – the end is the start of the next round'], lm_pauseL: ['חוזר אחרי הפסקה של 2 שניות', 'Repeats after a 2-second pause'], lm_onceL: ['פעם אחת, בלי לופ', 'Once, no loop'], chordsW: ['אקורדים', 'Chords'], onW: ['פועל', 'On'], offW: ['כבוי', 'Off'], fromBar: ['מתיבה', 'From bar'], toBar: ['עד', 'to'],
   target: ['נחיתה על צלילי האקורד (טרצה ושביעית, עם תו גישה)', 'Land on chord tones (3rd & 7th, with an approach note)'], countW: ['ספירה', 'Count'],
   todayT: ['תרגול היום', "Today's practice"], todayHint: ['שלושה תרגילים חדשים בכל יום. סמן ✓ כשסיימת, והטמפו שתרגלת יישמר כדי שמחר יעלה קצת.', 'Three new exercises every day. Tick ✓ when done; the tempo you practiced is saved so tomorrow it goes up a bit.'],
   streakW: ['רצף', 'Streak'], daysW: ['ימים', 'days'], dayW: ['יום', 'day'], todayW: ['היום', 'today'], markDone: ['סמן שסיימתי', 'Mark as done'], feel: ['פיל', 'Feel'], straight: ['ישר', 'Straight'], swingW: ['סווינג', 'Swing'], range: ['טווח הפטרן', 'Pattern range'], oct1: ['אוקטבה אחת', '1 octave'], oct2: ['2 אוקטבות', '2 octaves'], oct3: ['3 אוקטבות', '3 octaves'], cloudOn: ['✓ המועדפים, הסולמות והפטרנים שלך נשמרים בחשבון Claude שלך ויופיעו בכל מכשיר.', '✓ Your favorites, scales and patterns are saved to your Claude account and appear on every device.'], cloudOff: ['המועדפים נשמרים רק בדפדפן הזה.', 'Favorites are saved in this browser only.'], favPlay: ['נגן', 'Play'], favDl1: ['הורד MP3', 'Download MP3'], prevPat: ['הפטרן הקודם', 'Previous pattern'], nextPat: ['הפטרן הבא', 'Next pattern'], settingsT: ['הגדרות', 'Settings'], done: ['סיום', 'Done'], searchPat: ['חפש פטרן…', 'Search patterns…'], all: ['הכל', 'All'],
@@ -1101,7 +1194,7 @@ const I = {
   footer: ['הסאונד מסונתז בדפדפן (גיטרה בשיטת Karplus-Strong, רודס, ויברפון וליווי). בהורדה מקבלים zip עם MP3 וקובץ MusicXML, שנפתח עם תווים וטאב ב-MuseScore (חינמי), Guitar Pro או Sibelius, ומשם אפשר להדפיס PDF.', 'Sound is synthesized in the browser (Karplus-Strong guitar, Rhodes, vibraphone and backing). Downloads are a zip with an MP3 and a MusicXML file, which opens with notation and tab in MuseScore (free), Guitar Pro or Sibelius, where you can print a PDF.'],
 };
 const NAMES = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
-const DEF = { open: { 'sec-scale': true, 'sec-pat': true }, seen: false, synced: false, lang: 'he', mode: 'scale', root: 0, scale: 'major', custom: '', ints: null, mine: [], pattern: 'cell1235', myPats: [], bpm: 160, ramp: 0, sub: 1/2, inst: 'rhodes', oct: 2, loops: 1, swing: false, even: true, rhythm: 'even', drone: false, click: false, acc: false, call: false, allKeys: false, keyStep: 5, preset: 'iiVI', prog: '', view: 'roll', fmode: 'auto', fpos: 5, fstr: 2, seed: 7, cellText: '', move: 's', favs: [], hist: [], meter: '4/4', groove: 'swing', countIn: false, target: false, voicing: 'off', loopMode: 'seamless', loop: true, loopPart: false, loopA: 1, loopB: 2, withXml: false, pfilter: 'all', nlabel: 'note', lefty: false };
+const DEF = { open: { 'sec-scale': true, 'sec-pat': true }, seen: false, synced: false, lang: 'he', mode: 'scale', root: 0, scale: 'major', custom: '', ints: null, mine: [], pattern: 'cell1235', myPats: [], bpm: 160, ramp: 0, sub: 1/2, inst: 'rhodes', oct: 2, loops: 1, swing: false, even: true, rhythm: 'even', drone: false, click: false, acc: false, call: false, allKeys: false, keyStep: 5, preset: 'iiVI', prog: '', view: 'roll', fmode: 'auto', fpos: 5, fstr: 2, seed: 7, cellText: '', move: 's', favs: [], hist: [], meter: '4/4', groove: 'swing', countIn: false, target: false, voicing: 'off', disp: 0, click24: false, ear: false, sheetName: 'Yotam Silberstein', loopMode: 'seamless', loop: true, loopPart: false, loopA: 1, loopB: 2, withXml: false, pfilter: 'all', nlabel: 'note', lefty: false };
 let st = { ...DEF };
 try { Object.assign(st, JSON.parse(localStorage.getItem('scalepat2') || localStorage.getItem('scalepat') || '{}')); } catch (e) {}
 const sanitize = () => {
@@ -1112,6 +1205,7 @@ const sanitize = () => {
   if (![1/2, 1/3, 1/4, 1/5, 1/7].some(v => Math.abs(v - st.sub) < 1e-6)) st.sub = 1/2; else st.sub = [1/2, 1/3, 1/4, 1/5, 1/7].find(v => Math.abs(v - st.sub) < 1e-6);
   for (const k of ['mine', 'myPats', 'favs', 'hist']) if (!Array.isArray(st[k])) st[k] = [];
   if (st.voicing !== 'off' && !VOICINGS[st.voicing]) st.voicing = 'off';
+  if (![0, 0.5, 1, 1.5, 2, 3].includes(+st.disp)) st.disp = 0;
   if (!METERS[st.meter]) st.meter = '4/4'; if (!GROOVES[st.groove]) st.groove = 'swing'; st.hist = st.hist.filter(x => x && x.d && x.p).slice(-1000);
   st.myPats = st.myPats.filter(p => p && Array.isArray(p.cell) && p.cell.length > 1); st.favs = st.favs.filter(f => f && f.snap);
   if (typeof st.prog !== 'string') st.prog = ''; if (typeof st.custom !== 'string') st.custom = '';
@@ -1298,6 +1392,61 @@ const LOOP_ORDER = ['seamless', 'pause', 'once'];
 const setLoopMode = m => { st.loopMode = m; st.loop = m !== 'once'; update(); };
 $('qLoop').onclick = () => setLoopMode(LOOP_ORDER[(LOOP_ORDER.indexOf(st.loopMode) + 1) % LOOP_ORDER.length]);
 $('loopMode').onchange = e => setLoopMode(e.target.value);
+// ---------- ear training: the pattern is hidden; listen and pick it ----------
+let ear = null; const earScore = { ok: 0, n: 0 };
+const earPool = () => visiblePats().filter(x => !String(x.v).startsWith('m:'));
+function earNew() {
+  const pool = earPool().length >= 4 ? earPool() : allPatItems().filter(x => !String(x.v).startsWith('m:'));
+  const pick = pool[Math.floor(Math.random() * pool.length)], others = pool.filter(x => x.v !== pick.v).sort(() => Math.random() - 0.5).slice(0, 3);
+  ear = { ans: pick.v, choices: [pick, ...others].sort(() => Math.random() - 0.5).map(x => ({ v: x.v, name: x.name })), done: false, picked: null };
+  st.pattern = pick.v; update(); renderEar();
+}
+function renderEar() {
+  const box = $('earBox'); document.body.classList.toggle('ear-hide', !!(st.ear && ear && !ear.done));
+  box.hidden = !st.ear || !ear || ear.done && ear.hideBox;
+  if (box.hidden) return;
+  const ansName = (ear.choices.find(c => c.v === ear.ans) || {}).name || '';
+  box.innerHTML = `<div class="earq">🎧</div><h3>${esc(t('earQ'))}</h3><p class="earsc">${esc(ear.done ? (ear.picked === ear.ans ? t('earOk') : t('earBad') + ansName) : t('earHint'))}</p>
+    <div class="earch">${ear.choices.map(c => `<button data-v="${esc(c.v)}" class="${ear.done ? (c.v === ear.ans ? 'ok' : c.v === ear.picked ? 'bad' : '') : ''}" ${ear.done ? 'disabled' : ''}>${ltr(c.name)}</button>`).join('')}</div>
+    <div class="earnav"><button data-a="play">${esc(playing ? '■' : t('earPlay'))}</button>${ear.done ? `<button data-a="show">${esc(t('earReveal'))}</button><button data-a="next">${esc(t('earNext'))}</button>` : `<button data-a="reveal">${esc(t('earReveal'))}</button>`}<button data-a="exit">${esc(t('earExit'))}</button></div>
+    <p class="earsc">${esc(t('earScore'))}${earScore.ok}/${earScore.n}</p>`;
+}
+$('earBox').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v && !ear.done) { ear.picked = b.dataset.v; ear.done = true; earScore.n++; if (ear.picked === ear.ans) earScore.ok++; renderEar(); return; }
+  const a = b.dataset.a;
+  if (a === 'play') { $('play').click(); setTimeout(renderEar, 50); }
+  else if (a === 'reveal') { ear.done = true; ear.picked = null; earScore.n++; renderEar(); }
+  else if (a === 'show') { ear.hideBox = true; renderEar(); }
+  else if (a === 'next') { stop(); earNew(); }
+  else if (a === 'exit') { st.ear = false; ear = null; update(); }
+};
+$('qEar').onclick = () => { st.ear = !st.ear; if (st.ear) { stop(); earNew(); } else { ear = null; update(); } };
+// ---------- printable lesson sheet: the pattern in all 12 keys ----------
+$('sheetName').value = st.sheetName || '';
+$('sheetName').oninput = e => { st.sheetName = e.target.value; save(); };
+$('sheetBtn').onclick = () => {
+  const W = 700, keys = Array.from({ length: 12 }, (_, k) => pc(cur.root + k * 5)), base = opts(patObj);
+  let html = `<h1>${esc(nm(patObj))}</h1><div class="meta">${esc(st.mode === 'harm' ? (progP.bars || []).map(b => b.map(c => chordName(c, 0)).join(' ')).join(' | ') : cur.label)} · ${esc(t('sheetKeys'))}${st.voicing !== 'off' ? ' · ' + esc(VOICINGS[st.voicing][L() ? 'en' : 'he']) : ''}${st.sheetName ? ' · ' + esc(st.sheetName) : ''}</div>`;
+  for (const k of keys) {
+    const tr = pc(k - cur.root), o = { ...base, root: k, allKeys: false, loops: 1, countIn: false, call: false, ramp: 0 };
+    if (st.mode === 'harm') o.prog = (progP.bars || []).map(b => b.map(c => ({ ...c, root: pc(c.root + tr) })));
+    const Cx = compose(o), Fx = fingerChords(Cx.lead, finger(Cx.lead.map(e => e.m), st.fmode, st.fmode === 'pos' ? st.fpos : st.fstr), Cx.chords);
+    html += `<div class="key"><h2>${esc(st.mode === 'harm' ? keyName(k) : noteName(k, k) + ' ' + cur.label)}</h2>${scoreSVG(Cx, Fx, W, false)}</div>`;
+  }
+  let box = $('printSheet'); if (!box) { box = document.createElement('div'); box.id = 'printSheet'; document.body.appendChild(box); }
+  box.innerHTML = html;
+  const fallback = () => {
+    const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(nm(patObj))}</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Noto+Music&display=swap" rel="stylesheet"><style>body{font-family:Rubik,sans-serif;margin:24px;--ink:#000;--mut:#555;--pane:#fff;--hottext:#b3261e}.mus{font-family:"Noto Music",serif}.key{break-inside:avoid}h1{margin:0}h2{margin:12px 0 2px;font-size:15px}.meta{color:#555;font-size:13px}</style></head><body>${html}<script>setTimeout(()=>print(),600)<\/script><script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body></html>`;
+    const fn = baseName(patObj) + ' - 12 keys.html', data = new TextEncoder().encode(doc);
+    deliver(window.claude && window.claude.use ? fn.replace(/\.html$/, '.zip') : fn, window.claude && window.claude.use ? zip([{ name: fn, data }]) : data, window.claude && window.claude.use ? 'application/zip' : 'text/html').then(m => setStatus(m));
+  };
+  if (window.claude && window.claude.use) { fallback(); return; }
+  try { if (typeof window.print !== 'function') throw 0; window.print(); } catch (err) { fallback(); }
+};
+const DISPS = [[0, 'ללא', 'None'], [0.5, 'שמינית', '1/8'], [1, 'פעמה', '1 beat'], [1.5, 'פעמה וחצי', '1½ beats'], [2, '2 פעמות', '2 beats'], [3, '3 פעמות', '3 beats']];
+$('disps').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; st.disp = +b.dataset.v; update(); };
 const VOI_ORDER = ['off', 'triad', 'seventh', 'drop2', 'quartal'];
 $('qChord').onclick = () => { st.voicing = VOI_ORDER[(VOI_ORDER.indexOf(st.voicing) + 1) % VOI_ORDER.length]; update(); };
 $('opensheet').onclick = () => openSheet(true);
@@ -1368,7 +1517,7 @@ $('loopA').onchange = e => { st.loopA = +e.target.value; if (st.loopB < st.loopA
 $('loopB').onchange = e => { st.loopB = +e.target.value; if (st.loopA > st.loopB) st.loopA = st.loopB; update(); };
 $('fpos').onchange = e => { st.fpos = +e.target.value; update(); };
 $('fstr').onchange = e => { st.fstr = +e.target.value; update(); };
-for (const k of ['even', 'swing', 'drone', 'click', 'acc', 'call', 'allKeys', 'withXml', 'lefty', 'countIn', 'target', 'loopPart']) $(k).onchange = e => { st[k] = e.target.checked; update(); };
+for (const k of ['even', 'swing', 'drone', 'click', 'acc', 'call', 'allKeys', 'withXml', 'lefty', 'countIn', 'target', 'loopPart', 'click24']) $(k).onchange = e => { st[k] = e.target.checked; update(); };
 $('shuffle').onclick = () => { st.seed = Math.floor(Math.random() * 1e6); update(); };
 
 // ---------- model ----------
@@ -1385,7 +1534,7 @@ const getPat = () => {
   if (st.pattern.startsWith('m:')) { const cp = st.myPats[+st.pattern.slice(2)]; if (cp) return customPattern(cp); st.pattern = 'cell1235'; }
   return PATTERNS.find(p => p.id === st.pattern) || PATTERNS[0];
 };
-const opts = pat => ({ meter: st.meter, groove: st.groove, countIn: st.countIn, target: st.mode === 'harm' && st.target, mode: st.mode, root: cur.root, ints: cur.ints, pat, oct: st.oct, bpm: st.bpm, ramp: st.ramp, sub: st.sub, swing: st.swing, even: st.mode === 'harm' ? true : st.even, rhythm: st.rhythm, loops: st.loops, allKeys: st.allKeys, keyStep: st.keyStep, call: st.call, prog: progP && progP.bars, seed: st.seed, inst: st.inst, voicing: st.mode === 'harm' ? 'off' : st.voicing, acc: st.acc && !(st.mode !== 'harm' && st.voicing !== 'off'), drone: st.drone, click: st.click });
+const opts = pat => ({ meter: st.meter, groove: st.groove, countIn: st.countIn, target: st.mode === 'harm' && st.target, mode: st.mode, root: cur.root, ints: cur.ints, pat, oct: st.oct, bpm: st.bpm, ramp: st.ramp, sub: st.sub, swing: st.swing, even: st.mode === 'harm' ? true : st.even, rhythm: st.rhythm, loops: st.loops, allKeys: st.allKeys, keyStep: st.keyStep, call: st.call, prog: progP && progP.bars, seed: st.seed, inst: st.inst, voicing: st.voicing, disp: st.mode === 'harm' ? 0 : Math.round((+st.disp || 0) * Math.round(1 / st.sub)), click24: st.click24, acc: st.acc && !(st.mode !== 'harm' && st.voicing !== 'off'), drone: st.drone, click: st.click });
 
 function update(live) {
   save(); if (!live) stop();
@@ -1398,7 +1547,7 @@ function update(live) {
   if (st.meter === '7/8' && ![1/2, 1/4].some(v => Math.abs(v - st.sub) < 1e-6)) st.sub = 1/2;
   patObj = getPat();
   C = compose(opts(patObj)); C.bpm0 = st.bpm; if (live) liveSwap(); else invalidateAudio();
-  F = finger(C.lead.map(e => e.m), st.fmode, st.fmode === 'pos' ? st.fpos : st.fstr);
+  F = fingerChords(C.lead, finger(C.lead.map(e => e.m), st.fmode, st.fmode === 'pos' ? st.fpos : st.fstr), C.chords);
   // pressed states
   const press = (id, key) => { for (const b of $(id).querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b.dataset.v === String(st[key]))); };
   for (const b of $('subs').querySelectorAll('.chip')) { const v = +b.dataset.v; b.disabled = st.meter === '7/8' && !(Math.abs(v - 0.5) < 1e-6 || Math.abs(v - 0.25) < 1e-6); b.title = b.disabled ? t('only816') : ''; }
@@ -1425,9 +1574,11 @@ function update(live) {
   }
   $('pdel').hidden = !st.pattern.startsWith('m:');
   $('bpm').value = st.bpm; $('bpmv').textContent = st.bpm; $('qrange').value = st.bpm;
-  for (const k of ['even', 'swing', 'drone', 'click', 'acc', 'call', 'allKeys', 'withXml', 'lefty', 'countIn', 'target', 'loopPart']) $(k).checked = st[k];
+  for (const k of ['even', 'swing', 'drone', 'click', 'acc', 'call', 'allKeys', 'withXml', 'lefty', 'countIn', 'target', 'loopPart', 'click24']) $(k).checked = st[k];
   $('tgLoopPart').hidden = !st.loop; $('qLoopV').textContent = t('lm_' + st.loopMode); $('qLoop').setAttribute('aria-pressed', String(st.loop)); $('loopMode').innerHTML = ['seamless', 'pause', 'once'].map(m => `<option value="${m}">${t('lm_' + m + 'L')}</option>`).join(''); $('loopMode').value = st.loopMode;
   $('tgTarget').hidden = st.mode !== 'harm';
+  $('tgClick24').hidden = !st.click || (METERS[st.meter] || {}).q !== 4; $('fsDisp').hidden = st.mode === 'harm';
+  $('disps').innerHTML = DISPS.map(([v, he, en]) => `<button class="chip" data-v="${v}" aria-pressed="${+st.disp === v}">${esc(L() ? en : he)}</button>`).join('');
   const nBars = barStarts().length; st.loopA = Math.max(1, Math.min(st.loopA, nBars)); st.loopB = Math.max(st.loopA, Math.min(st.loopB, nBars));
   const opt = n => Array.from({ length: nBars }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
   $('loopA').innerHTML = opt(); $('loopB').innerHTML = opt(); $('loopA').value = st.loopA; $('loopB').value = st.loopB; $('looprow').hidden = !(st.loop && st.loopPart);
@@ -1445,7 +1596,7 @@ function update(live) {
   $('qScaleL').textContent = st.mode === 'harm' ? t('progression') : t('scale');
   $('qScaleV').textContent = st.mode === 'harm' ? (progP.bars || []).slice(0, 4).map(b => b.map(c => chordName(c, 0)).join(' ')).join(' | ') : cur.label;
   $('qScaleV').dir = st.mode === 'harm' ? 'ltr' : 'auto';
-  $('qChord').hidden = st.mode === 'harm'; $('qChordV').textContent = st.voicing === 'off' ? t('offW') : VOICINGS[st.voicing][st.lang === 'he' ? 'he' : 'en']; $('qChord').setAttribute('aria-pressed', String(st.voicing !== 'off'));
+  $('qChordV').textContent = st.voicing === 'off' ? t('offW') : VOICINGS[st.voicing][st.lang === 'he' ? 'he' : 'en']; $('qChord').setAttribute('aria-pressed', String(st.voicing !== 'off'));
   $('qSwingV').textContent = st.swing && Math.round(1 / st.sub) === 2 ? t('swingW') : t('straight'); $('qSwing').setAttribute('aria-pressed', String(st.swing));
   $('qPatV').innerHTML = ltr(nm(patObj)); $('qbpm').textContent = st.bpm;
   $('tminus').setAttribute('aria-label', t('tempoDown')); $('tplus').setAttribute('aria-label', t('tempoUp'));
@@ -1457,8 +1608,13 @@ function update(live) {
   $('sumPat').textContent = nm(patObj);
   $('sumTime').textContent = `${st.meter} · ${st.bpm} BPM · ${subName}${st.acc ? ' · ' + (L() ? GROOVES[st.groove].en : GROOVES[st.groove].he) : ''}`;
   const pr = ['acc', 'countIn', 'loop', 'call', 'allKeys', 'drone', 'click'].concat(st.mode === 'harm' ? ['target'] : []).filter(k => st[k] && !(k === 'drone' && st.mode === 'harm')).map(k => k === 'loop' ? t('loopW') + ' ' + t('lm_' + st.loopMode) : t(k).split(/[:—(]/)[0].trim());
+  if (st.mode !== 'harm' && +st.disp) pr.push(t('dispW') + ' ' + (DISPS.find(d => d[0] === +st.disp) || [0, '', ''])[L() ? 2 : 1]);
+  if (st.click && st.click24) pr.push('2+4');
   $('sumPrac').textContent = pr.length ? pr.join(' · ') : t('none');
   $('sumGtr').textContent = st.fmode === 'pos' ? t('posN') + st.fpos : st.fmode === 'string' ? t('strN') + st.fstr : t('fauto');
+  $('qEarV').textContent = st.ear ? t('onW') : t('offW'); $('qEar').setAttribute('aria-pressed', String(!!st.ear));
+  if (st.ear && !ear) st.ear = false;
+  renderEar();
   $('linkbox').hidden = true;
   draw();
 }
@@ -1476,7 +1632,7 @@ function draw() {
 }
 function drawRoll() {
   const W = svgRoll.clientWidth, H = svgRoll.clientHeight, ev = C.lead; if (!W) return;
-  const top = st.mode === 'harm' ? 30 : 6, allM = ev.flatMap(e => e.vo ? [e.m, ...e.vo] : [e.m]), lo = Math.floor(Math.min(...allM)) - 1, hi = Math.ceil(Math.max(...allM)) + 1;
+  const top = st.mode === 'harm' ? 30 : 6, allM = ev.flatMap(e => e.vo ? [e.m, ...e.vo] : [e.m]).concat(C.chords.flatMap(c => c.vo || [])), lo = Math.floor(Math.min(...allM)) - 1, hi = Math.ceil(Math.max(...allM)) + 1;
   const rows = hi - lo + 1, rh = (H - top - 6) / rows, padL = 40, x = tt => padL + (tt / C.dur) * (W - padL - 12);
   rollX = x;
   const key = ev[0].key, inScale = new Set((st.mode === 'harm' ? [] : cur.ints).filter(Number.isInteger).map(i => (i + key) % 12));
@@ -1494,6 +1650,7 @@ function drawRoll() {
     let lastName = '';
     C.chords.forEach((c, i) => { const x0 = x(c.t0), w = x(c.t1) - x0; s += `<rect id="cb${i}" x="${x0 + 1}" y="4" width="${Math.max(1, w - 2)}" height="22" rx="6" fill="${c.echo ? 'transparent' : 'var(--card)'}" stroke="var(--line)"/>`; if (w > 28 && (c.ch.name !== lastName || c.p === 0)) s += `<text x="${x0 + 6}" y="19" font-size="12" font-weight="700" fill="var(--ink)">${esc(c.ch.name)}</text>`; lastName = c.ch.name; });
   }
+  for (const c of C.chords) if (c.vo) { const x0 = x(c.t0), w = Math.max(3, x(c.t1) - x0 - 3); for (const vm of c.vo) s += `<rect x="${x0 + 1}" y="${Y(vm) + 1}" width="${w}" height="${Math.max(2, rh - 2)}" rx="3" fill="var(--mut)" opacity=".28"/>`; }
   ev.forEach((e, i) => {
     const y = Y(e.m), x0 = x(e.t0), w = Math.max(3, x(e.t1) - x0 - 2), isR = pc(e.m) === e.key, hgt = Math.max(2, rh - 2);
     if (e.vo) for (const vm of e.vo) s += `<rect x="${x0}" y="${Y(vm) + 1}" width="${w}" height="${hgt}" rx="${Math.min(4, rh / 3)}" fill="var(--blue)" opacity=".3"/>`;
@@ -1507,16 +1664,30 @@ function drawRoll() {
 const LETTER = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
 const ACC = { '1': '♯', '-1': '♭', '0': '♮', '-0.5': '𝄳', '0.5': '𝄲' };
 let scorePos = null;
-function drawScore() {
-  const MAXN = 700, ev = C.lead.slice(0, MAXN), spbS = Math.round(1 / C.sub);
+function drawScore() { scoreBox.innerHTML = scoreSVG(C, F, Math.max(320, scoreBox.clientWidth), true); }
+function chordDiagram(shape, x, y, name) {
+  const fr = shape.filter(q => q.f > 0).map(q => q.f), lo = fr.length ? Math.min(...fr) : 1, base = lo <= 2 ? 1 : lo, w = 34, h = 36, dx = w / 5, dy = h / 4;
+  let g = `<g class="cdia">`;
+  for (let k = 0; k < 6; k++) g += `<line x1="${x + k * dx}" x2="${x + k * dx}" y1="${y}" y2="${y + h}" stroke="var(--ink)" stroke-width=".8"/>`;
+  for (let r = 0; r <= 4; r++) g += `<line x1="${x}" x2="${x + w}" y1="${y + r * dy}" y2="${y + r * dy}" stroke="var(--ink)" stroke-width="${r === 0 && base === 1 ? 2.4 : .8}"/>`;
+  if (base > 1) g += `<text x="${x + w + 3}" y="${y + dy * 0.75}" font-size="9" fill="var(--ink)">${base}</text>`;
+  const used = new Set(shape.map(q => q.s));
+  for (let st6 = 1; st6 <= 6; st6++) if (!used.has(st6)) g += `<text x="${x + (6 - st6) * dx}" y="${y - 3}" font-size="8" text-anchor="middle" fill="var(--mut)">×</text>`;
+  for (const q of shape) { const cx = x + (6 - q.s) * dx; g += q.f === 0 ? `<circle cx="${cx}" cy="${y - 5}" r="2.6" fill="none" stroke="var(--ink)"/>` : `<circle cx="${cx}" cy="${y + (q.f - base + 0.5) * dy}" r="3.4" fill="var(--ink)"/>`; }
+  if (name) g += `<text x="${x + w / 2}" y="${y + h + 11}" font-size="9" text-anchor="middle" fill="var(--mut)">${esc(name)}</text>`;
+  return g + '</g>';
+}
+function scoreSVG(Cx, Fx, Wpx, live) {
+  const C = Cx, F = Fx;
+  const MAXN = 700, ev = C.lead.slice(0, MAXN), spbS = Math.round(1 / C.sub), DIAG = C.chords.some(c => c.shape) ? 62 : 0;
   const steps = ev.length ? ev[ev.length - 1].g + ev[ev.length - 1].len : C.bar, bars = Math.max(1, Math.ceil(steps / C.bar));
-  const W = Math.max(320, scoreBox.clientWidth), padL = 46, padR = 14, inner = 10;
+  const W = Wpx, padL = 46, padR = 14, inner = 10;
   const colMin = spbS >= 5 ? 15 : spbS === 4 ? 18 : 24, mwMin = C.bar * colMin + inner * 2;
   const mpl = Math.max(1, Math.floor((W - padL - padR) / mwMin)), mw = (W - padL - padR) / mpl, col = (mw - inner * 2) / C.bar;
-  const gap = 8, tg = 11, sysH = 4 * gap + 52 + 5 * tg + 52, lines = Math.ceil(bars / mpl), H = 24 + lines * sysH;
-  const sTopL = l => 24 + l * sysH + 30, tTopL = l => sTopL(l) + 4 * gap + 40;
+  const gap = 8, tg = 11, sysH = 4 * gap + 52 + 5 * tg + 52 + DIAG, lines = Math.ceil(bars / mpl), H = 24 + lines * sysH;
+  const sTopL = l => 24 + l * sysH + 30 + DIAG, tTopL = l => sTopL(l) + 4 * gap + 40;
   const pos = g => { const b = Math.floor(g / C.bar), l = Math.floor(b / mpl), bi = b % mpl; return { x: padL + bi * mw + inner + (g - b * C.bar) * col + col / 2, l }; };
-  scorePos = g => { const p = pos(g); return { x: p.x, y: sTopL(p.l) - 30 }; };
+  if (live) scorePos = g => { const p = pos(g); return { x: p.x, y: sTopL(p.l) - 30 }; };
   const yD = (d, l) => sTopL(l) + 4 * gap - (d - 30) * gap / 2;
   let s = `<rect width="${W}" height="${H}" fill="var(--pane)"/>`;
   for (let l = 0; l < lines; l++) {
@@ -1529,7 +1700,9 @@ function drawScore() {
     s += `<text x="${padL - 6}" y="${sT - 14}" font-size="10" fill="var(--mut)" text-anchor="end">${l * mpl + 1}</text>`;
   }
   let lastName = '';
-  for (const c of C.chords) { if (c.ch.pedal || c.g >= steps) continue; const p = pos(c.g); if (c.ch.name !== lastName || c.g % C.bar === 0) s += `<text x="${p.x - col / 2 + 2}" y="${sTopL(p.l) - 16}" font-size="14" font-weight="700" fill="var(--ink)">${esc(c.ch.name)}</text>`; lastName = c.ch.name; }
+  let lastShape = '';
+  for (const c of C.chords) { if (c.ch.pedal || c.g >= steps) continue; const p = pos(c.g); if (c.ch.name !== lastName || c.g % C.bar === 0) s += `<text x="${p.x - col / 2 + 2}" y="${sTopL(p.l) - 16}" font-size="14" font-weight="700" fill="var(--ink)">${esc(c.ch.name)}</text>`; lastName = c.ch.name;
+    if (c.shape && !c.echo) { const k = JSON.stringify(c.shape); if (k !== lastShape) s += chordDiagram(c.shape, p.x - col / 2 + 4, sTopL(p.l) - 30 - DIAG + 12); lastShape = k; } }
   const used = new Set(ev.map(e => Math.floor(e.g / C.bar)));
   for (let b = 0; b < bars; b++) if (!used.has(b)) { const l = Math.floor(b / mpl), xx = padL + (b % mpl + 0.5) * mw; s += `<text class="mus" x="${xx - 6}" y="${sTopL(l) + gap + 2}" font-size="22" fill="var(--ink)">𝄻</text>`; }
   let barState = new Map(), curBar = -1; const info = [];
@@ -1544,8 +1717,16 @@ function drawScore() {
     const beats = e.len * C.sub, open = beats >= 2;
     if (e.acc) g += `<text class="accm" x="${xx - 4}" y="${Math.min(y - 16, sT - 6)}" fill="var(--hottext)">&gt;</text>`;
     g += `<ellipse class="nh" cx="${xx}" cy="${y}" rx="5" ry="3.6" transform="rotate(-20 ${xx} ${y})" fill="${open ? 'var(--pane)' : 'var(--ink)'}" stroke="var(--ink)" stroke-width="${open ? 1.6 : 0}"/>`;
+    if (e.vo) for (const vm of e.vo) {
+      const sv = spell(vm + 12, e.key), dv = LETTER[sv.L] + 7 * sv.o, yv = yD(dv, l);
+      for (let dd = 28; dd >= dv; dd -= 2) g += `<line x1="${xx - 8}" x2="${xx + 8}" y1="${yD(dd, l)}" y2="${yD(dd, l)}" stroke="var(--ink)"/>`;
+      for (let dd = 40; dd <= dv; dd += 2) g += `<line x1="${xx - 8}" x2="${xx + 8}" y1="${yD(dd, l)}" y2="${yD(dd, l)}" stroke="var(--ink)"/>`;
+      if (sv.a) g += `<text class="mus nh" x="${xx - 16}" y="${yv + 4}" font-size="14" fill="var(--ink)">${ACC[String(sv.a)]}</text>`;
+      g += `<ellipse class="nh" cx="${xx}" cy="${yv}" rx="5" ry="3.6" transform="rotate(-20 ${xx} ${yv})" fill="${open ? 'var(--pane)' : 'var(--ink)'}" stroke="var(--ink)" stroke-width="${open ? 1.6 : 0}"/>`;
+    }
     const f = F[i];
-    if (f && !f.x) g += `<rect x="${xx - 8}" y="${tT + (f.s - 1) * tg - 6}" width="16" height="12" fill="var(--pane)"/><text class="nh" x="${xx}" y="${tT + (f.s - 1) * tg + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="var(--ink)">${f.f}${f.bend ? '↗' : ''}</text>`;
+    if (f && f.chord) { for (const q of f.chord) g += `<rect x="${xx - 8}" y="${tT + (q.s - 1) * tg - 6}" width="16" height="12" fill="var(--pane)"/><text class="nh" x="${xx}" y="${tT + (q.s - 1) * tg + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="var(--ink)">${q.f}</text>`; }
+    else if (f && !f.x) g += `<rect x="${xx - 8}" y="${tT + (f.s - 1) * tg - 6}" width="16" height="12" fill="var(--pane)"/><text class="nh" x="${xx}" y="${tT + (f.s - 1) * tg + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="var(--ink)">${f.f}${f.bend ? '↗' : ''}</text>`;
     g += '</g>'; s += g;
     const MT = METERS[C.meter] || METERS['4/4'], qpos = (e.g % C.bar) / spbS; let pi = 0; MT.pulses.forEach((q, k) => { if (q <= qpos + 1e-9) pi = k; });
     info.push({ i, xx, y, d, beats, beatIdx: bar * 16 + pi, l });
@@ -1562,7 +1743,7 @@ function drawScore() {
     if ([3, 5, 7].includes(spbS) && gs.length === spbS) s += `<text x="${gs[Math.floor(spbS / 2)].xx}" y="${up ? end - 5 : end + 13}" font-size="11" font-style="italic" text-anchor="middle" fill="var(--ink)">${spbS}</text>`;
   }
   if (C.lead.length > MAXN) s += `<text x="${padL}" y="${H - 6}" font-size="12" fill="var(--mut)">${esc(t('firstN'))}</text>`;
-  scoreBox.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 }
 function neckWindow() {
   const i = playIdx >= 0 ? playIdx : 0, e = C.lead[i] || C.lead[0];
@@ -1573,7 +1754,9 @@ function neckWindow() {
 const DEG = ['1', 'b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7'];
 function drawNeck() {
   const W = svgNeck.clientWidth, H = svgNeck.clientHeight; if (!W) return;
-  const win = neckWindow(), used = win.idx.map(j => F[j]).filter(f => f && !f.x);
+  const win = neckWindow(), ci = playIdx >= 0 ? playIdx : 0, curC = st.mode === 'harm' ? C.chords.find(c => c.shape && C.lead[ci] && C.lead[ci].t0 >= c.t0 - 1e-6 && C.lead[ci].t0 < c.t1 - 1e-6) : null;
+  const chordShape = F[ci] && F[ci].chord ? F[ci].chord : curC ? curC.shape : null;
+  const used = chordShape && st.mode !== 'harm' ? chordShape.map(q => ({ s: q.s, f: q.f })) : win.idx.map(j => F[j]).filter(f => f && !f.x);
   const fr = used.filter(f => f.f > 0).map(f => f.f), m0 = fr.length ? Math.min(...fr) : 1, m1 = fr.length ? Math.max(...fr) : 4;
   const maxF = Math.min(19, Math.max(12, m1 + 1)), padA = 50, padB = 14, top = 44, bottom = H - 46;
   const X = v => st.lefty ? W - v : v;
@@ -1594,8 +1777,9 @@ function drawNeck() {
     const lbl = st.nlabel === 'degree' ? DEG[Math.round(pc(m - win.root)) % 12] : st.nlabel === 'finger' ? finger(f) : noteName(m, win.root);
     s += `<g><circle cx="${cx(f)}" cy="${sy(k)}" r="${r}" fill="${isR ? 'var(--hot)' : 'var(--blue)'}"/><text x="${cx(f)}" y="${sy(k) + 4}" font-size="${r > 11 ? 11 : 9}" text-anchor="middle" fill="#fff" font-weight="700">${esc(lbl)}</text></g>`;
   }
+  if (chordShape && st.mode === 'harm') for (const q of chordShape) s += `<circle cx="${cx(q.f)}" cy="${sy(q.s)}" r="${r + 3}" fill="none" stroke="var(--ink)" stroke-width="2.2" opacity=".75"/>`;
   s += `<circle id="nkPlay" r="${r + 5}" fill="none" stroke="var(--hot)" stroke-width="3" opacity="0"/>`;
-  s += `<text x="${L() ? 12 : W - 12}" y="18" font-size="13" fill="var(--mut)" direction="${L() ? 'ltr' : 'rtl'}" text-anchor="start">${esc(t('neckHint'))}${win.label ? ' · ' + esc(win.label) : ''}</text>`;
+  s += `<text x="${L() ? 12 : W - 12}" y="18" font-size="13" fill="var(--mut)" direction="${L() ? 'ltr' : 'rtl'}" text-anchor="start">${esc(t('neckHint'))}${win.label ? ' · ' + esc(win.label) : ''}${chordShape && C.lead[ci] && C.lead[ci].cname ? ' · ' + esc(C.lead[ci].cname) : ''}</text>`;
   svgNeck.innerHTML = s;
   svgNeck._geo = { cx, sy, win };
 }
@@ -1636,8 +1820,9 @@ function loopTimes() {
       // Scale mode: the loop closes on the note it started from, so the last low tonic IS the first note of the next round.
       const L = C.lead.filter(e => !e.fin && e.t0 >= a0 - 1e-6), first = L[0], last = L[L.length - 1];
       if (first && last && last !== first) {
-        if (last.m === first.m) return [a0, last.t0];
-        const end = last.t1; if (end > a0) return [a0, end];
+        const s0 = Math.max(a0, first.t0);
+        if (last.m === first.m) return [s0, last.t0];
+        const end = last.t1; if (end > s0) return [s0, end];
       }
     }
     return [a0, fin ? fin.t : C.dur];
@@ -1700,7 +1885,7 @@ $('play').onclick = () => {
           const g = document.getElementById('s' + i); if (g) { g.querySelectorAll('.nh').forEach(e => e.classList.add('on')); const p = scorePos(C.lead[i].g); if (p.y < scoreBox.scrollTop || p.y + 200 > scoreBox.scrollTop + scoreBox.clientHeight) scoreBox.scrollTop = p.y - 8; }
         }
         if (st.view === 'neck' && i >= 0) {
-          const geo = svgNeck._geo, need = geo && !geo.win.idx.includes(i);
+          const geo = svgNeck._geo, need = (geo && !geo.win.idx.includes(i)) || !!(F[i] && F[i].chord) || C.chords.some(c => c.shape);
           playIdx = i; if (need) drawNeck();
           const f = F[i], ring = document.getElementById('nkPlay');
           if (ring && f && !f.x) { ring.setAttribute('cx', svgNeck._geo.cx(f.f)); ring.setAttribute('cy', svgNeck._geo.sy(f.s)); ring.setAttribute('opacity', 1); }
@@ -1779,7 +1964,7 @@ function modelFrom(stx) {
       progP = parseProg(st.prog); if (progP.bad !== undefined) progP = { bars: parseProg(presetText(PRESETS[0], st.root)).bars };
     }
     const pat = getPat(), o = opts(pat), c = compose(o);
-    return { pat, o, c, name: baseName(pat), title: titleOf(cur) + ' — ' + nm(pat), bpm: st.bpm, fing: finger(c.lead.map(x => x.m), st.fmode, st.fmode === 'pos' ? st.fpos : st.fstr) };
+    return { pat, o, c, name: baseName(pat), title: titleOf(cur) + ' — ' + nm(pat), bpm: st.bpm, fing: fingerChords(c.lead, finger(c.lead.map(x => x.m), st.fmode, st.fmode === 'pos' ? st.fpos : st.fstr), c.chords) };
   } finally { st = keepSt; cur = keepCur; progP = keepProg; }
 }
 async function exportJobs(jobs, zname, merge) {
@@ -1849,7 +2034,7 @@ $('today').onclick = e => {
   }
 };
 // ---------- favorites ----------
-const FAVKEYS = ['mode','root','scale','custom','ints','pattern','bpm','ramp','sub','inst','oct','loops','swing','even','rhythm','drone','click','acc','call','allKeys','keyStep','preset','prog','seed','meter','groove','countIn','target','voicing'];
+const FAVKEYS = ['mode','root','scale','custom','ints','pattern','bpm','ramp','sub','inst','oct','loops','swing','even','rhythm','drone','click','acc','call','allKeys','keyStep','preset','prog','seed','meter','groove','countIn','target','voicing','disp','click24'];
 function snapNow() {
   const snap = {}; for (const k of FAVKEYS) snap[k] = st[k];
   snap.root = cur.root;
@@ -1915,6 +2100,5 @@ try { buildStatic(); update(); } catch (err) { st = { ...DEF, favs: st.favs || [
 getLame(); renderCloudNote(); cloudInit();
 }
 </script>
-<script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>
