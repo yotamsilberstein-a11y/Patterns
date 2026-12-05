@@ -1600,8 +1600,7 @@ const setBpm = v => {
   if (!playing) { update(); return; }
   // while playing: change speed at once (pitch kept), then re-render cleanly at the new tempo and continue from the same spot
   $('qbpm').textContent = v; $('bpm').value = v; $('bpmv').textContent = v; $('qrange').value = v; $('tdur').textContent = `${v} BPM`;
-  try { player.preservesPitch = true; player.webkitPreservesPitch = true; player.mozPreservesPitch = true; player.playbackRate = v / (renderedBpm || v); } catch (e) {}
-  clearTimeout(liveTimer); liveTimer = setTimeout(() => { if (playing) update(true); else update(); }, 650);
+  clearTimeout(liveTimer); liveTimer = setTimeout(() => { if (playing) update(true); else update(); }, 300);
 };
 const up10 = () => setBpm(Math.floor(st.bpm / 10) * 10 + 10), down10 = () => setBpm(Math.ceil(st.bpm / 10) * 10 - 10);
 $('tminus').onclick = down10;
@@ -1937,24 +1936,59 @@ function drawNeck() {
 new ResizeObserver(() => draw()).observe($('fig'));
 
 // ---------- playback ----------
-// Playback uses an <audio> element (not Web Audio): it plays even with the iPhone silent switch on and inside app webviews.
-const player = new Audio(); player.preload = 'auto'; player.setAttribute('playsinline', ''); player.setAttribute('webkit-playsinline', '');
-let wavUrl = null, prepTimer = 0, playing = false, raf = 0, renderedBpm = null;
+// Playback runs on Web Audio: its loop is sample-accurate, so a seamless loop never has to jump or seek (seeking an
+// <audio> element stalls on iPhone). To behave like a media player on iOS we mark the audio session as "playback"
+// (silent switch doesn't mute it) and keep a silent <audio> track running (keeps playing on the lock screen).
+const eng = {
+  ctx: null, buf: null, src: null, gain: null, t0: 0, loop: null, keep: null,
+  ensure() {
+    if (!this.ctx) {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.gain = this.ctx.createGain(); this.gain.connect(this.ctx.destination);
+      const sil = new Float32Array(SR / 2), k = new Audio(URL.createObjectURL(new Blob([wav(sil)], { type: 'audio/wav' })));
+      k.loop = true; k.setAttribute('playsinline', ''); k.volume = 0.01; this.keep = k;
+    }
+    if (this.ctx.state !== 'running') { try { this.ctx.resume(); } catch (e) {} }
+    return this.ctx;
+  },
+  load(data, li) { const c = this.ensure(), b = c.createBuffer(1, data.length, SR); b.copyToChannel ? b.copyToChannel(data, 0) : b.getChannelData(0).set(data); this.buf = b; this.loop = li; },
+  start(offset) {
+    const c = this.ensure(); this.halt();
+    const s = c.createBufferSource(); s.buffer = this.buf; s.connect(this.gain);
+    if (this.loop) { s.loop = true; s.loopStart = this.loop.c0 + this.loop.L; s.loopEnd = this.loop.c0 + 2 * this.loop.L; }
+    s.onended = () => { if (s === this.src && playing && !this.loop) { stop(); setStatus(t('ask'), 'ask'); } };
+    offset = Math.max(0, Math.min(offset || 0, this.buf.duration - 0.01));
+    s.start(0, offset); this.src = s; this.t0 = c.currentTime - offset;
+    try { const p = this.keep.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    window.__playingAt = performance.now();
+  },
+  halt() { if (this.src) { try { this.src.onended = null; this.src.stop(); } catch (e) {} try { this.src.disconnect(); } catch (e) {} this.src = null; } },
+  stop() { this.halt(); try { this.keep && this.keep.pause(); } catch (e) {} },
+  // position in the rendered buffer, folded into the loop region, minus the device's output delay so visuals match the sound
+  pos() {
+    if (!this.ctx || !this.src) return 0;
+    let p = this.ctx.currentTime - this.t0 - (this.ctx.outputLatency || this.ctx.baseLatency || 0);
+    if (p < 0) p = 0;
+    if (this.loop && p >= this.loop.c0 + 2 * this.loop.L) p = this.loop.c0 + this.loop.L + ((p - this.loop.c0 - this.loop.L) % this.loop.L);
+    return p;
+  }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && playing && eng.ctx && eng.ctx.state !== 'running') { try { eng.ctx.resume(); } catch (e) {} } });
+let prepTimer = 0, playing = false, raf = 0, renderedBpm = null, engReady = false;
 const playAudio = () => { if (st.loop) return buildLoopAudio(); loopInfo = null; return getAudio(); };
-function prepare() { if (!wavUrl) { wavUrl = URL.createObjectURL(new Blob([wav(playAudio())], { type: 'audio/wav' })); renderedBpm = C.bpm0; player.playbackRate = 1; player.src = wavUrl; player.load(); } return wavUrl; }
+function prepare() { if (!engReady) { eng.load(playAudio(), loopInfo); renderedBpm = C.bpm0; engReady = true; } }
 function liveSwap() {
-  const oldBpm = renderedBpm || C.bpm0, ratio = oldBpm / C.bpm0, old = loopInfo, orig = mapT(player.currentTime);
-  audio = null; if (wavUrl) { try { URL.revokeObjectURL(wavUrl); } catch (e) {} }
-  wavUrl = URL.createObjectURL(new Blob([wav(playAudio())], { type: 'audio/wav' })); renderedBpm = C.bpm0;
+  const oldBpm = renderedBpm || C.bpm0, ratio = oldBpm / C.bpm0, old = loopInfo, orig = mapT(eng.pos());
+  audio = null; eng.load(playAudio(), loopInfo); renderedBpm = C.bpm0; engReady = true;
   const newPos = loopInfo && old ? (orig < old.la ? orig * ratio : loopInfo.c0 + (orig - old.la) * ratio) : orig * ratio;
-  player.onloadedmetadata = () => { player.onloadedmetadata = null; try { player.currentTime = Math.max(0, Math.min(newPos, (player.duration || C.dur) - 0.05)); } catch (e) {} player.playbackRate = 1; const p = player.play(); if (p && p.catch) p.catch(() => {}); };
-  player.src = wavUrl; player.load();
+  eng.start(newPos);
 }
-function invalidateAudio() { audio = null; if (wavUrl) { try { URL.revokeObjectURL(wavUrl); } catch (e) {} } wavUrl = null; clearTimeout(prepTimer); prepTimer = setTimeout(() => { try { prepare(); } catch (e) {} }, 700); }
+function invalidateAudio() { audio = null; engReady = false; clearTimeout(prepTimer); prepTimer = setTimeout(() => { try { if (eng.ctx) prepare(); } catch (e) {} }, 700); }
 function stop() {
   if (!playing) return;
   playing = false; cancelAnimationFrame(raf); $('cnow').hidden = true; logStop();
-  try { player.pause(); } catch (e) {}
+  eng.stop();
   setPlayBtn(false); playIdx = -1; $('play').classList.remove('busy'); $('pulse').classList.remove('down');
   if (C) $('tbpm').textContent = `${Math.floor(C.dur / 60)}:${String(Math.floor(C.dur % 60)).padStart(2, '0')}`;
   const ph = document.getElementById('ph'); if (ph) ph.setAttribute('opacity', 0);
@@ -1990,10 +2024,11 @@ function buildLoopAudio() {
   const body = synth(Cl, o), Ls = Math.round(L * SR);
   let pre = null;
   if (st.countIn && C.start > 0) pre = synth({ ...C, lead: [], chords: [], beats: C.beats.filter(b => b.countIn), dur: C.start }, { ...o, acc: false, drone: false });
-  const c0s = pre ? Math.round(C.start * SR) : 0, N = Math.max(3, Math.ceil(90 / L));
+  const c0s = pre ? Math.round(C.start * SR) : 0, N = 2, z0 = c0s + Ls;
   const out = new Float32Array(c0s + N * Ls);
   if (pre) for (let i = 0; i < c0s; i++) out[i] = pre[i] * 0.55;
-  for (let k = 0; k < N; k++) { const off = c0s + k * Ls; const m = Math.min(body.length, out.length - off); for (let i = 0; i < m; i++) out[off + i] += body[i]; }
+  // copy 1 then copy 2; anything ringing past the end folds back into copy 2 (circular), so copy 2 loops seamlessly
+  for (let k = 0; k < N; k++) { const off = c0s + k * Ls; for (let i = 0; i < body.length; i++) { let j = off + i; if (j >= out.length) j = z0 + ((j - z0) % Ls); out[j] += body[i]; } }
   let pk = 0; for (let i = 0; i < out.length; i++) { const v = Math.abs(out[i]); if (v > pk) pk = v; }
   if (pk > 0.98) { const g = 0.98 / pk; for (let i = 0; i < out.length; i++) out[i] *= g; }
   loopInfo = { c0: c0s / SR, la, L: Ls / SR, S: Math.min(S, Ls / SR), N };
@@ -2002,28 +2037,19 @@ function buildLoopAudio() {
 // Keep the page at one fixed zoom: block pinch and double-tap zoom (iOS ignores user-scalable on its own).
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
-window.__spe = { mres: () => mres && [...mres.notes].map(([k, r]) => [k, r.frames, r.voiced, r.match, r.first && +(r.first - C.lead[k].t0).toFixed(2)]), C: () => C, buildLoopAudio: () => buildLoopAudio(), loopTimes: () => loopTimes() };
+window.__spe = { eng: () => eng, mres: () => mres && [...mres.notes].map(([k, r]) => [k, r.frames, r.voiced, r.match, r.first && +(r.first - C.lead[k].t0).toFixed(2)]), C: () => C, buildLoopAudio: () => buildLoopAudio(), loopTimes: () => loopTimes() };
 const mapT = tp => { if (!loopInfo || tp < loopInfo.c0) return tp; const r = (tp - loopInfo.c0) % loopInfo.L; return loopInfo.la + Math.min(r, loopInfo.S - 1e-3); };
 const getAudio = () => audio || (audio = synth(C, opts(patObj)));
-const loopWrap = () => { if (!playing || !loopInfo) return; const tp = player.currentTime; if (tp >= loopInfo.c0 + (loopInfo.N - 1) * loopInfo.L) { try { player.currentTime = tp - (loopInfo.N - 2) * loopInfo.L; } catch (e) {} } };
-player.addEventListener('timeupdate', loopWrap);
-player.addEventListener('playing', () => { window.__playingAt = performance.now(); });
-player.onended = () => { if (!playing) return; if (loopInfo) { try { player.currentTime = loopInfo.c0 + loopInfo.L; player.play(); } catch (e) {} return; } stop(); setStatus(t('ask'), 'ask'); };
 $('play').onclick = () => {
   if (playing) return stop();
   try {
-    clearTimeout(prepTimer); prepare(); setStatus('');
-    try { player.currentTime = 0; } catch (e) {}
-    const pr = player.play();
-    if (pr && pr.catch) pr.catch(err => { stop(); setStatus(t('noAudio') + (err && err.name ? ' (' + err.name + ')' : '')); });
-    playing = true; setPlayBtn(true);
+    clearTimeout(prepTimer); eng.ensure(); prepare(); setStatus('');
+    playing = true; eng.start(0); setPlayBtn(true);
     if (!st.seen) { st.seen = true; save(); $('intro').hidden = true; }
     let lastI = -1, lastB = -1, lastC = -1, prevTT = 0;
     let prevTTm = -1; if (st.listen) micReset();
     const tick = () => {
-      let tp = player.currentTime;
-      if (loopInfo && tp >= loopInfo.c0 + (loopInfo.N - 1) * loopInfo.L) { tp -= (loopInfo.N - 2) * loopInfo.L; try { player.currentTime = tp; } catch (e) {} }
-      let tt = mapT(tp);
+      let tt = mapT(eng.pos());
       if (tt < prevTT - 0.05) { lastI = -1; lastB = -1; } prevTT = tt;
       let bi = lastB < 0 ? 0 : lastB; while (bi + 1 < C.beats.length && C.beats[bi + 1].t <= tt) bi++;
       if (bi !== lastB && tt >= 0 && tt <= C.dur) { lastB = bi; const B = C.beats[bi]; $('tbpm').textContent = B.countIn ? `${t('countW')} ${B.idx + 1}` : `${t('barW')} ${B.bar + 1} · ${B.idx + 1}`; const pu = $('pulse'); pu.classList.remove('beat'); void pu.offsetWidth; pu.classList.add('beat'); pu.classList.toggle('down', B.idx === 0); }
