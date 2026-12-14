@@ -1943,12 +1943,18 @@ const eng = {
   ctx: null, buf: null, src: null, gain: null, t0: 0, loop: null, keep: null,
   // Called from the play tap. iOS suspends ("interrupts") audio when you leave the app and does not always let a page
   // resume it, so a context that isn't running is replaced right here, inside the tap, where iOS allows a new one.
+  // iOS can also leave a context that *reports* "running" but is silent, so after any trip out of the app the next
+  // play tap always builds a new context. The rendered audio is kept and copied in, so nothing is re-rendered.
   fresh() {
-    if (this.ctx && this.ctx.state !== 'running') {
-      this.halt(); const old = this.ctx; this.ctx = null; this.gain = null; engReady = false;
+    if (this.ctx && (this.ctx.state !== 'running' || this.away)) {
+      this.halt(); const old = this.ctx; this.ctx = null; this.gain = null;
       try { if (old.state !== 'closed') { const p = old.close(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+      if (this.keep) { try { this.keep.pause(); this.keep.currentTime = 0; } catch (e) {} }
     }
-    return this.ensure();
+    this.away = false;
+    const c = this.ensure();
+    if (this.data && (!this.buf || this.bufCtx !== c)) this.load(this.data, this.loop);
+    return c;
   },
   ensure() {
     if (!this.ctx) {
@@ -1961,7 +1967,7 @@ const eng = {
     if (this.ctx.state !== 'running') { try { this.ctx.resume(); } catch (e) {} }
     return this.ctx;
   },
-  load(data, li) { const c = this.ctx || this.ensure(), b = c.createBuffer(1, data.length, SR); b.copyToChannel ? b.copyToChannel(data, 0) : b.getChannelData(0).set(data); this.buf = b; this.loop = li; },
+  load(data, li) { const c = this.ctx || this.ensure(), b = c.createBuffer(1, data.length, SR); b.copyToChannel ? b.copyToChannel(data, 0) : b.getChannelData(0).set(data); this.buf = b; this.bufCtx = c; this.data = data; this.loop = li; },
   start(offset) {
     const c = this.ensure(); this.halt();
     const s = c.createBufferSource(); s.buffer = this.buf; s.connect(this.gain);
@@ -1985,12 +1991,14 @@ const eng = {
 };
 // Back in the app: if playback was running but iOS paused the audio, try to wake it; if it stays silent, stop cleanly
 // so the play button shows the truth and the next tap starts a fresh, working audio context.
-function audioRevive() {
-  if (document.hidden || !eng.ctx) return;
-  if (eng.ctx.state === 'running') return;
-  if (!playing) return;
+function audioRevive(ev) {
+  if (document.hidden) { eng.away = true; return; }                       // leaving the app: next play tap starts fresh
+  if (ev && ev.type === 'pageshow' && ev.persisted) eng.away = true;
+  if (!eng.ctx || !playing) return;
+  // came back while playing: if the audio clock isn't moving, iOS has silenced it — stop cleanly and ask for one tap
   try { eng.ctx.resume(); } catch (e) {}
-  setTimeout(() => { if (playing && eng.ctx && eng.ctx.state !== 'running') { stop(); setStatus(t('tapAgain')); } }, 700);
+  const c = eng.ctx, a = c.currentTime;
+  setTimeout(() => { if (playing && eng.ctx === c && (c.state !== 'running' || c.currentTime - a < 0.25)) { stop(); setStatus(t('tapAgain')); } }, 800);
 }
 document.addEventListener('visibilitychange', audioRevive);
 window.addEventListener('pageshow', audioRevive);
