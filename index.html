@@ -618,6 +618,12 @@ function chain(P, ints) { // a repeating chain of intervals up to the top of the
   while (m <= top) { up.push([m, 1]); m += ints[i++ % ints.length]; }
   return landed(mirror(up));
 }
+const zigUD = (P, offs) => { // zig-zag arpeggios up through the range and back down
+  const L = P.length, span = offs[offs.length - 1], s = []; let g = 0;
+  for (let i = 0; i + span < L; i++, g++) { const c = offs.map(o => i + o); (g % 2 ? c.reverse() : c).forEach(k => s.push([P[k], 1])); }
+  for (let i = L - 2; i - span >= 0; i--, g++) { const c = offs.map(o => i - o); (g % 2 ? c.reverse() : c).forEach(k => s.push([P[k], 1])); }
+  return s;
+};
 const cells = (P, from, to, fn) => { const s = []; for (let i = from; i < to; i++) fn(i).forEach(k => s.push([P[k], 1])); return s; };
 const PT = (id, g, he, en, sub, fn, grp, rh) => ({ id, g, he, en, sub, fn, grp, rh });
 // ---- advanced devices (after Alex Rogowski's symmetric-scale etudes): two voices, chords, wide leaps, rhythm with rests, arcs ----
@@ -665,8 +671,8 @@ const PATTERNS = [
   PT('cell1235','arp','תאים 1-2-3-5','Cells 1-2-3-5',1/2,P => updown(P,[0,1,2,4],4), 4),
   PT('cell5321','arp','תאים 5-3-2-1','Cells 5-3-2-1',1/2,P => updown(P,[4,2,1,0],4), 4),
   PT('cell1353','arp','1-3-5-3','1-3-5-3',1/3,P => updown(P,[0,2,4,2],4), 4),
-  PT('triads','arp','משולשים בזיגזג','Zig-zag triads',1/3,P => cells(P,0,P.length-4,i => i%2?[i+4,i+2,i]:[i,i+2,i+4])),
-  PT('sevenths','arp','ארפג׳י ספטאקורדים (זיגזג)','Seventh arpeggios (zig-zag)',1/4,P => cells(P,0,P.length-6,i => i%2?[i+6,i+4,i+2,i]:[i,i+2,i+4,i+6])),
+  PT('triads','arp','משולשים בזיגזג','Zig-zag triads',1/3,P => zigUD(P,[0,2,4])),
+  PT('sevenths','arp','ארפג׳י ספטאקורדים (זיגזג)','Seventh arpeggios (zig-zag)',1/4,P => zigUD(P,[0,2,4,6])),
   PT('sev7531','arp','ספטאקורדים יורדים (7-5-3-1)','Descending sevenths (7-5-3-1)',1/4,P => updown(P,[6,4,2,0],6)),
   PT('enclose','bop','אנקלוז׳רים (ביבופ)','Enclosures (bebop)',1/2,P => {
     const s = [];
@@ -682,7 +688,7 @@ const PATTERNS = [
   }),
   PT('symtriads','sym','משולשים שזזים במרווח הסימטריה','Triads moved by the symmetry interval',1/3,(P,n,seed,ints) => {
     const s = new Set(ints), tri = [[0,4,7],[0,3,7],[0,4,8],[0,3,6]].find(t => t.every(i => s.has(i)));
-    if (period(ints) === 12 || !tri) return cells(P,0,P.length-4,i => i%2?[i+4,i+2,i]:[i,i+2,i+4]);
+    if (period(ints) === 12 || !tri) return zigUD(P,[0,2,4]);
     return mirror(symSeq(P, ints, tri));
   }),
   PT('octdisp','sym','הזזת אוקטבה (צליל כן, צליל לא)','Octave displacement',1/2,P => { const h = P.slice(0, Math.ceil(P.length/2)+1); return mirror(h.map((m,i) => [m+(i%2?12:0),1])); }),
