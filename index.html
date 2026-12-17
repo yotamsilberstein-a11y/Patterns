@@ -341,7 +341,7 @@ select.lang{width:auto;min-height:42px;padding:0 30px 0 12px;border-radius:999px
       <button class="qp" id="qLoop"><small data-t="loopW"></small><b id="qLoopV"></b></button>
       <div class="qtempo"><button id="tminus" class="qb">−</button><div class="qv" role="button" tabindex="0"><small data-t="tempo"></small><b id="qbpm"></b></div><button id="tplus" class="qb">+</button><button id="tap" class="qb tap" data-t="tapT"></button></div>
     </div>
-    <div class="qslider" id="qslider" hidden><span>40</span><input type="range" id="qrange" min="40" max="320" step="10" aria-label="tempo"><span>320</span></div>
+    <div class="qslider" id="qslider" hidden><span>20</span><input type="range" id="qrange" min="20" max="400" step="10" aria-label="tempo"><span>400</span></div>
     <ol class="intro" id="intro"><li data-t="i1"></li><li data-t="i2"></li><li data-t="i3"></li></ol>
     <div class="fig" id="fig"><div id="cnow" hidden aria-live="off"></div><div id="earBox" hidden></div><div id="micScore" hidden aria-live="polite"></div><svg id="roll" role="img"></svg><div id="score" hidden role="region" tabindex="0"></div><svg id="neck" role="img" style="display:none"></svg></div>
     <div class="bar" id="transport">
@@ -411,7 +411,7 @@ select.lang{width:auto;min-height:42px;padding:0 30px 0 12px;border-radius:999px
     </details>
   </div></details>
   <details class="sec" id="sec-time"><summary><span data-t="secTime"></span><em id="sumTime"></em></summary><div class="body">
-    <fieldset><legend data-t="tempo"></legend><div class="row"><input type="range" id="bpm" min="40" max="320" step="10"><span class="num" id="bpmv"></span></div></fieldset>
+    <fieldset><legend data-t="tempo"></legend><div class="row"><input type="range" id="bpm" min="20" max="400" step="10"><span class="num" id="bpmv"></span></div></fieldset>
     <fieldset><legend data-t="meter"></legend><div class="chips" id="meters"></div></fieldset>
     <fieldset><legend data-t="sub"></legend><div class="chips" id="subs"></div></fieldset>
     <fieldset><legend data-t="groove"></legend><div class="chips" id="grooves"></div><p class="hint" id="groovehint"></p></fieldset>
@@ -1425,7 +1425,7 @@ const sanitize = () => {
   if (!METERS[st.meter]) st.meter = '4/4'; if (!GROOVES[st.groove]) st.groove = 'swing'; st.hist = st.hist.filter(x => x && x.d && x.p).slice(-1000);
   st.myPats = st.myPats.filter(p => p && Array.isArray(p.cell) && p.cell.length > 1); st.favs = st.favs.filter(f => f && f.snap);
   if (typeof st.prog !== 'string') st.prog = ''; if (typeof st.custom !== 'string') st.custom = '';
-  st.bpm = Math.max(40, Math.min(320, Math.round((+st.bpm || 120) / 10) * 10)); st.root = ((+st.root || 0) % 12 + 12) % 12;
+  st.bpm = Math.max(20, Math.min(400, Math.round((+st.bpm || 120) / 10) * 10)); st.root = ((+st.root || 0) % 12 + 12) % 12;
 };
 sanitize();
 { const v0 = +st.v || 0;
@@ -1506,7 +1506,7 @@ function decodeState(h) {
     if (i < 0) { st.myPats.push({ name: cell.map(x => x + 1).join('-'), cell, move: mv }); i = st.myPats.length - 1; }
     st.pattern = 'm:' + i;
   } else if (PATTERNS.find(x => x.id === p[4])) st.pattern = p[4];
-  st.bpm = +p[5] || 160; st.sub = 1 / (+p[6] || 2); st.oct = +p[7] || 2; st.loops = +p[8] || 1;
+  st.bpm = Math.max(20, Math.min(400, +p[5] || 160)); st.sub = 1 / (+p[6] || 2); st.oct = +p[7] || 2; st.loops = +p[8] || 1;
   for (const [k, f] of [['even','e'],['swing','s'],['drone','d'],['click','k'],['acc','a'],['call','c'],['allKeys','y']]) st[k] = p[9].includes(f);
   if (INSTR[p[10]]) st.inst = p[10]; st.rhythm = p[11]; st.ramp = +p[12] || 0; st.keyStep = +p[13] || 5;
   if (p[15]) { const mt = p[15].length === 2 ? p[15][0] + '/' + p[15][1] : '4/4'; if (METERS[mt]) st.meter = mt; } if (p[16] && GROOVES[p[16]]) st.groove = p[16]; if (p[17]) st.countIn = p[17] === '1';
@@ -1685,7 +1685,7 @@ $('closesheet').onclick = () => openSheet(false);
 $('scrim').onclick = () => openSheet(false);
 let liveTimer = 0;
 const setBpm = v => {
-  v = Math.max(40, Math.min(320, Math.round(v)));
+  v = Math.max(20, Math.min(400, Math.round(v)));
   if (v === st.bpm) return;
   st.bpm = v;
   if (!playing) { update(); return; }
@@ -2379,7 +2379,7 @@ const hashStr = s => { let x = 2166136261; for (const ch of s) { x ^= ch.charCod
 const lastBpm = pid => { for (let i = st.hist.length - 1; i >= 0; i--) if (st.hist[i].p === pid) return st.hist[i].bpm; return 0; };
 function todayPlan() {
   const r = mulberry(hashStr(todayStr())), pats = PATTERNS.filter(p => p.id !== 'walk'), items = [];
-  while (items.length < 3) { const p = pats[Math.floor(r() * pats.length)].id, s = ROUT_SCALES[Math.floor(r() * ROUT_SCALES.length)], k = Math.floor(r() * 12); if (items.some(x => x.p === p)) continue; const lb = lastBpm(p); items.push({ p, s, k, bpm: lb ? Math.min(320, lb + 4) : 100 }); }
+  while (items.length < 3) { const p = pats[Math.floor(r() * pats.length)].id, s = ROUT_SCALES[Math.floor(r() * ROUT_SCALES.length)], k = Math.floor(r() * 12); if (items.some(x => x.p === p)) continue; const lb = lastBpm(p); items.push({ p, s, k, bpm: lb ? Math.min(400, lb + 4) : 100 }); }
   return items;
 }
 const isDone = it => st.hist.some(x => x.d === todayStr() && x.p === it.p && x.s === it.s && x.k === it.k);
