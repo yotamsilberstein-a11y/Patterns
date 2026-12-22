@@ -1759,13 +1759,14 @@ $('tones').onclick = e => {
   if (s.size < 3) return;
   st.ints = [...s].sort((a, b) => a - b); st.custom = ''; $('custom').value = ''; update();
 };
+$('tpqa').onchange = () => fillTPRoots(+$('tprb').value);
+$('tpqb').onchange = () => fillTPRoots(+$('tprb').value);
 $('tpgo').onclick = () => {
   const qa = +$('tpqa').value, rb = +$('tprb').value, qb = +$('tpqb').value;
   if (st.custom.trim() && cur.ok) st.root = cur.root;
   const set = new Set([...TRI_TYPES[qa].slice(0, 3), ...TRI_TYPES[qb].slice(0, 3).map(x => (x + rb) % 12)]);
   st.ints = [...set].sort((a, b) => a - b); st.tp = { key: st.ints.join(','), qa, rb, qb }; st.tpSel = { qa, rb, qb };
   st.custom = ''; $('custom').value = ''; update();
-  if (set.size < 6) setStatus(t('tpShared'));
 };
 $('ssave').onclick = () => {
   const name = $('sname').value.trim() || `${t('customLabel')} ${st.mine.length + 1}`;
@@ -1796,11 +1797,17 @@ $('shuffle').onclick = () => { st.seed = Math.floor(Math.random() * 1e6); update
 // ---------- triad pairs ----------
 const tpRoot = (root, iv) => keyName(((root + iv) % 12 + 12) % 12), tpName = (root, iv, q) => tpRoot(root, iv) + TRI_TYPES[q][3];
 const TPQ = ['qMaj', 'qMin', 'qDim', 'qAug', 'qSus'];
+const tpOK = (qa, rb, qb) => { const A = TRI_TYPES[qa].slice(0, 3); return TRI_TYPES[qb].slice(0, 3).every(x => !A.includes((x + rb) % 12)); };
+function fillTPRoots(want) { // only second-triad roots that share no note with the first triad, so the result is always 6 notes
+  const qa = +$('tpqa').value || 0, qb = +$('tpqb').value || 0, ok = Array.from({ length: 11 }, (_, j) => j + 1).filter(i => tpOK(qa, i, qb));
+  const sel = ok.includes(want) ? want : ok.includes(+$('tprb').value) ? +$('tprb').value : ok[0];
+  $('tprb').innerHTML = ok.map(i => `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(tpRoot(cur.root, i))}</option>`).join('');
+}
 function renderTP() {
   const qa = st.tpSel ? st.tpSel.qa : 0, rb = st.tpSel ? st.tpSel.rb : 2, qb = st.tpSel ? st.tpSel.qb : 0;
   $('tpqa').innerHTML = TPQ.map((k, i) => `<option value="${i}"${i === qa ? ' selected' : ''}>${esc(tpRoot(cur.root, 0) + TRI_TYPES[i][3])} (${esc(t(k))})</option>`).join('');
-  $('tprb').innerHTML = Array.from({ length: 11 }, (_, j) => j + 1).map(i => `<option value="${i}"${i === rb ? ' selected' : ''}>${esc(tpRoot(cur.root, i))}</option>`).join('');
-  $('tpqb').innerHTML = TPQ.map((k, i) => `<option value="${i}"${i === qb ? ' selected' : ''}>${esc(t(k))}</option>`).join('');
+  $('tpqa').value = qa; fillTPRoots(rb);
+  $('tpqb').innerHTML = TPQ.map((k, i) => `<option value="${i}"${i === qb ? ' selected' : ''}>${esc(t(k))}</option>`).join(''); fillTPRoots(rb);
   const sp = st.mode === 'scale' && cur.ok ? splitTriads(cur.ints) : null, el = $('tpinfo');
   el.hidden = !sp; if (sp) el.innerHTML = esc(t('tpPair')) + `<bdi dir="ltr">${esc(tpRoot(cur.root, sp.ra) + sp.qa)} + ${esc(tpRoot(cur.root, sp.rb) + sp.qb)}</bdi>`;
 }
